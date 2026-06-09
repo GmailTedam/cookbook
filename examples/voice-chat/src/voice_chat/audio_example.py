@@ -4,6 +4,7 @@ import numpy as np
 from .audio_recorder import AudioRecorder
 from .audio_preprocessor import AudioPreprocessor
 
+
 # Example usage: Recording and preprocessing together with auto-stop
 def record(silence_duration: float = 2.0, silence_threshold: float = 0.01):
     """
@@ -73,10 +74,10 @@ def record(silence_duration: float = 2.0, silence_threshold: float = 0.01):
         recorder.save_to_file("processed_audio.wav", processed_int16)
 
         print(
-            f"\nOriginal audio length: {len(audio_data)} samples ({len(audio_data)/16000:.2f}s)"
+            f"\nOriginal audio length: {len(audio_data)} samples ({len(audio_data) / 16000:.2f}s)"
         )
         print(
-            f"Processed audio length: {len(processed_audio)} samples ({len(processed_audio)/16000:.2f}s)"
+            f"Processed audio length: {len(processed_audio)} samples ({len(processed_audio) / 16000:.2f}s)"
         )
 
     except KeyboardInterrupt:
@@ -86,8 +87,6 @@ def record(silence_duration: float = 2.0, silence_threshold: float = 0.01):
             recorder.save_to_file("interrupted_audio.wav", audio_data)
     finally:
         recorder.cleanup()
-
-
 
 
 if __name__ == "__main__":

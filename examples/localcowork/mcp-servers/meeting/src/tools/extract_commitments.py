@@ -13,7 +13,9 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent.parent / "_shared" / "py"))
+sys.path.insert(
+    0, str(Path(__file__).resolve().parent.parent.parent.parent / "_shared" / "py")
+)
 
 from pydantic import BaseModel, Field  # noqa: E402
 
@@ -65,9 +67,7 @@ class ExtractCommitments(MCPTool[Params, Result]):
     """Extract commitments, decisions, and open questions from a transcript."""
 
     name = "meeting.extract_commitments"
-    description = (
-        "Extract commitments, decisions, and open questions from a transcript"
-    )
+    description = "Extract commitments, decisions, and open questions from a transcript"
     confirmation_required = False
     undo_supported = False
 

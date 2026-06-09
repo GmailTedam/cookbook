@@ -22,7 +22,8 @@ from .paths import get_path_model_checkpoints
 app = get_modal_app("browser-control-fine-tune-with-grpo")
 image = get_docker_image()
 hf_models_volume = get_volume("hf-model-cache")
-model_checkpoints_volume = get_volume('browser-control-fine-tune-with-grpo')
+model_checkpoints_volume = get_volume("browser-control-fine-tune-with-grpo")
+
 
 # TODO: make sure the parameter to rollout_func match GRPOTrainer API
 def rollout_func(
@@ -41,7 +42,9 @@ def rollout_func(
     episode_logprobs: list[list[float]] = []
     completion_rewards: list[float] = []
 
-    print(f"\n[DEBUG] rollout_func called with {len(prompts)} prompts (LLM mode, text-only)")
+    print(
+        f"\n[DEBUG] rollout_func called with {len(prompts)} prompts (LLM mode, text-only)"
+    )
 
     for i, prompt_text in enumerate(prompts):
         print(f"[DEBUG] Processing prompt {i + 1}/{len(prompts)}")
@@ -65,6 +68,7 @@ def rollout_func(
         "completion_reward": completion_rewards,
     }
 
+
 def rollout_once(
     trainer: GRPOTrainer,
     env: BrowserGymEnv,
@@ -79,8 +83,8 @@ def rollout_once(
     result = env.reset()
     observation = result.observation
 
-    print('Goal: ', observation.goal)
-    print('axtree_txt: ', observation.axtree_txt)
+    print("Goal: ", observation.goal)
+    print("axtree_txt: ", observation.axtree_txt)
 
     prompt_ids: list[int] = []
     completion_ids: list[int] = []
@@ -150,6 +154,7 @@ def rollout_once(
         "completion_reward": final_reward,
     }
 
+
 def make_user_prompt(goal: str, step_num: int, axtree: str, error: str = "") -> str:
     """Create user prompt from observation."""
     prompt_parts = [f"Step {step_num + 1}"]
@@ -170,6 +175,7 @@ def make_user_prompt(goal: str, step_num: int, axtree: str, error: str = "") -> 
 
     return "\n\n".join(prompt_parts)
 
+
 def parse_action(response_text: str) -> str:
     """Parse BrowserGym action from model response."""
     # Extract first line that looks like an action
@@ -181,12 +187,14 @@ def parse_action(response_text: str) -> str:
     # Fallback to noop if no valid action found
     return "noop()"
 
+
 def reward_completion(completions: list[str], **kwargs) -> list[float]:
     """Reward for task completion."""
     rewards = kwargs.get("completion_reward") if kwargs else None
     if rewards is None:
         return [0.0 for _ in completions]
     return [float(r) for r in rewards]
+
 
 def create_peft_config(config: FineTuningConfig) -> LoraConfig | None:
     """
@@ -206,9 +214,10 @@ def create_peft_config(config: FineTuningConfig) -> LoraConfig | None:
         use_rslora=config.use_rslora,
     )
 
+
 @app.function(
     image=image,
-    gpu="A100", #"L40S",
+    gpu="A100",  # "L40S",
     volumes={
         "/hf_model_cache": hf_models_volume,
         "/model_checkpoints": model_checkpoints_volume,
@@ -223,9 +232,7 @@ def fine_tune(config: FineTuningConfig) -> None:
     Fine tunes a Language Model using the the BrowserGym environment and the GRPO algorithm
     """
     if config.wandb_enabled:
-        print(
-            f"Initializing WandB experiment {config.wandb_experiment_name}"
-        )
+        print(f"Initializing WandB experiment {config.wandb_experiment_name}")
         wandb.init(
             project=config.wandb_project_name,
             name=config.wandb_experiment_name,
@@ -233,9 +240,10 @@ def fine_tune(config: FineTuningConfig) -> None:
         )
     else:
         import os
+
         os.environ["WANDB_DISABLED"] = "true"
 
-    print(f'Initializing connection with BrowserGym running on {config.browsergym_url}')
+    print(f"Initializing connection with BrowserGym running on {config.browsergym_url}")
     client = BrowserGymEnv(base_url=config.browsergym_url)
 
     # load dataset
@@ -244,22 +252,19 @@ def fine_tune(config: FineTuningConfig) -> None:
     # Path where we save intermediate and final model checkpoint
     output_dir = get_path_model_checkpoints(config.wandb_experiment_name)
 
-    print('Creating GRPOConfig...')
+    print("Creating GRPOConfig...")
     grpo_config = GRPOConfig(
         # num_train_epochs=1,
         max_steps=config.dataset_size,
         learning_rate=config.learning_rate,
         warmup_steps=config.warmup_steps,
-
         per_device_train_batch_size=config.per_device_train_batch_size,
         num_generations=config.num_generations,
         generation_batch_size=config.generation_batch_size,
         max_completion_length=config.max_completion_length,
-
         use_vllm=config.use_vllm,
         vllm_mode=config.vllm_mode,
         vllm_gpu_memory_utilization=config.vllm_gpu_memory_utilization,
-
         output_dir=output_dir,
         logging_steps=config.logging_steps,
         report_to="wandb",
@@ -302,6 +307,7 @@ def fine_tune(config: FineTuningConfig) -> None:
             print("Note: Pushing LoRA adapters only (~5-10MB vs ~350MB full model)")
         trainer.push_to_hub()
 
+
 @app.local_entrypoint()
 def main(config_file_name: str):
     config = FineTuningConfig.from_yaml(file_name=config_file_name)
@@ -312,6 +318,7 @@ def main(config_file_name: str):
     except Exception as e:
         print(f"❌ Fine-tuning job failed: {e}")
         raise e
+
 
 if __name__ == "__main__":
     main()

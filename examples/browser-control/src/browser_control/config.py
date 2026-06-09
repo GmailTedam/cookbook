@@ -1,4 +1,4 @@
-from typing import Any, Optional
+from typing import Optional
 
 from datetime import datetime
 from pathlib import Path
@@ -13,37 +13,41 @@ from .paths import get_path_to_configs
 
 class FineTuningConfig(BaseSettings):
     seed: int
-    resume_from_checkpoint: Optional[str] = None # Resume training from this checkpoint (if provided)
+    resume_from_checkpoint: Optional[str] = (
+        None  # Resume training from this checkpoint (if provided)
+    )
 
     # Language Model parameters
-    model_name: str         # HF model name
-    max_seq_length: int     # Number of tokens in context window for the LM
-    system_prompt: str      # System prompt to provide general instruction to the LM
+    model_name: str  # HF model name
+    max_seq_length: int  # Number of tokens in context window for the LM
+    system_prompt: str  # System prompt to provide general instruction to the LM
 
     # BrowserGym environment
-    browsergym_url: str     # URL where the BrowserGym server is accessible
-    dataset_size: int       # Number of scenarios we use from the BrowserGymEnvironment
-    default_goal: str       # Default goal in case the environment does not provide more explicit instructions
-    
+    browsergym_url: str  # URL where the BrowserGym server is accessible
+    dataset_size: int  # Number of scenarios we use from the BrowserGymEnvironment
+    default_goal: str  # Default goal in case the environment does not provide more explicit instructions
+
     # How long and how aggressive do we train?
-    learning_rate: float    # Max learning rate for the optimizer
-    warmup_steps: int       # Number of steps to linearly increase learning rate at the start of training
+    learning_rate: float  # Max learning rate for the optimizer
+    warmup_steps: int  # Number of steps to linearly increase learning rate at the start of training
 
     # vLLM inference
-    max_steps: int                      # Max steps per rollout
-    per_device_train_batch_size: int    # Number of samples per device per step
-    num_generations: int                # Number of completions to generate per prompt
-    generation_batch_size: int          # Batch size used during generation (must be divisible by num_generations)
-    max_completion_length: int          # Maximum length of generated completions
-    use_vllm: bool                      # Use vLLM engine for fast inference
-    vllm_mode: str                      # vLLM mode: "colocate" runs generation on the same GPU as training
+    max_steps: int  # Max steps per rollout
+    per_device_train_batch_size: int  # Number of samples per device per step
+    num_generations: int  # Number of completions to generate per prompt
+    generation_batch_size: (
+        int  # Batch size used during generation (must be divisible by num_generations)
+    )
+    max_completion_length: int  # Maximum length of generated completions
+    use_vllm: bool  # Use vLLM engine for fast inference
+    vllm_mode: str  # vLLM mode: "colocate" runs generation on the same GPU as training
     vllm_gpu_memory_utilization: float  # Fraction of GPU memory allocated to vLLM
 
     # experiment tracking
     wandb_enabled: bool
     wandb_project_name: str
     wandb_experiment_name: str | None = None
-    logging_steps: int                  # How often do we print out training loss?
+    logging_steps: int  # How often do we print out training loss?
     push_to_hf: Optional[bool] = True
 
     # LoRA-specific hyperparameters for parameter efficient fine-tuning
@@ -87,9 +91,6 @@ class FineTuningConfig(BaseSettings):
         if self.wandb_experiment_name is None:
             timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
             model_short = self.model_name.split("/")[-1]
-            self.wandb_experiment_name = (
-                f"{model_short}-browsergym-{timestamp}"
-            )
+            self.wandb_experiment_name = f"{model_short}-browsergym-{timestamp}"
 
         return self
-    

@@ -14,7 +14,9 @@ class Config:
 
     # Anthropic settings
     anthropic_model: str = "claude-sonnet-4-6"
-    anthropic_api_key: str = field(default_factory=lambda: os.getenv("ANTHROPIC_API_KEY", ""))
+    anthropic_api_key: str = field(
+        default_factory=lambda: os.getenv("ANTHROPIC_API_KEY", "")
+    )
 
     # Local llama.cpp server settings
     local_base_url: str = "http://localhost:8080/v1"

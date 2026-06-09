@@ -42,7 +42,7 @@ class AggregatedResult:
     capability: str
     phrasing: str
     depth: str
-    pass_rate: float        # 0.0 to 1.0
+    pass_rate: float  # 0.0 to 1.0
     std_dev: float
     mean_duration_s: float
     n_runs: int
@@ -62,7 +62,11 @@ def _deep_merge(base: dict, override: dict) -> dict:
 def aggregate_results(task, results: list[TaskResult]) -> AggregatedResult:
     pass_rate = sum(r.passed for r in results) / len(results)
     mean_dur = sum(r.duration_s for r in results) / len(results)
-    std_dev = statistics.stdev([1.0 if r.passed else 0.0 for r in results]) if len(results) > 1 else 0.0
+    std_dev = (
+        statistics.stdev([1.0 if r.passed else 0.0 for r in results])
+        if len(results) > 1
+        else 0.0
+    )
     return AggregatedResult(
         task_id=task.id,
         name=results[0].name,
@@ -86,7 +90,9 @@ def _wait_for_server(timeout: int = 600, port: int = 8080) -> None:
             return
         except Exception:
             time.sleep(2)
-    raise RuntimeError(f"llama-server did not become ready on port {port} within timeout")
+    raise RuntimeError(
+        f"llama-server did not become ready on port {port} within timeout"
+    )
 
 
 def start_llama_server(
@@ -97,20 +103,51 @@ def start_llama_server(
     port: int = 8080,
 ) -> subprocess.Popen:
     import os
+
     env = os.environ.copy()
     hf_token_path = Path.home() / ".cache" / "huggingface" / "token"
     if "HF_TOKEN" not in env and hf_token_path.exists():
         env["HF_TOKEN"] = hf_token_path.read_text().strip()
     if model_path:
-        cmd = [llama_server_bin, "--model", model_path, "--port", str(port), "--ctx-size", "4096", "--n-gpu-layers", "99"]
+        cmd = [
+            llama_server_bin,
+            "--model",
+            model_path,
+            "--port",
+            str(port),
+            "--ctx-size",
+            "4096",
+            "--n-gpu-layers",
+            "99",
+        ]
     else:
-        cmd = [llama_server_bin, "--hf-repo", hf_repo, "--hf-file", hf_file, "--port", str(port), "--ctx-size", "4096", "--n-gpu-layers", "99"]
+        cmd = [
+            llama_server_bin,
+            "--hf-repo",
+            hf_repo,
+            "--hf-file",
+            hf_file,
+            "--port",
+            str(port),
+            "--ctx-size",
+            "4096",
+            "--n-gpu-layers",
+            "99",
+        ]
     proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=None, env=env)
     _wait_for_server(timeout=600, port=port)
     return proc
 
 
-def run_task(task, backend: str = "local", n: int = 1, reset_state: bool = True, raw_tool_call_parsing: bool = False, port: int = 8080, debug: bool = False) -> tuple[list[TaskResult], list[dict] | None]:
+def run_task(
+    task,
+    backend: str = "local",
+    n: int = 1,
+    reset_state: bool = True,
+    raw_tool_call_parsing: bool = False,
+    port: int = 8080,
+    debug: bool = False,
+) -> tuple[list[TaskResult], list[dict] | None]:
     results = []
     last_assistant_turns = None
     for _ in range(n):
@@ -130,25 +167,39 @@ def run_task(task, backend: str = "local", n: int = 1, reset_state: bool = True,
 
         messages_out = [] if debug else None
         start = time.time()
-        run_agent(task.prompt, history=getattr(task, "history", []), backend=backend, on_tool_call=capture, messages_out=messages_out, raw_tool_call_parsing=raw_tool_call_parsing, port=port)
+        run_agent(
+            task.prompt,
+            history=getattr(task, "history", []),
+            backend=backend,
+            on_tool_call=capture,
+            messages_out=messages_out,
+            raw_tool_call_parsing=raw_tool_call_parsing,
+            port=port,
+        )
         duration = time.time() - start
 
         final_state = copy.deepcopy(home_state)
         results.append(task.verifier(tool_calls_seen, duration, final_state))
 
         if debug:
-            last_assistant_turns = [m for m in messages_out if m.get("role") == "assistant"]
+            last_assistant_turns = [
+                m for m in messages_out if m.get("role") == "assistant"
+            ]
 
     return results, last_assistant_turns
 
 
-def format_results(agg_results: list[AggregatedResult], backend: str, model_name: str) -> str:
+def format_results(
+    agg_results: list[AggregatedResult], backend: str, model_name: str
+) -> str:
     lines = []
     n_runs = agg_results[0].n_runs if agg_results else 1
     multi = n_runs > 1
 
     if multi:
-        lines.append(f"{'#':<4} {'Query':<46} {'Cap':<12} {'Phrasing':<12} {'Depth':<10} {'Pass%':<8} {'Std':<6} {'Time':>7}")
+        lines.append(
+            f"{'#':<4} {'Query':<46} {'Cap':<12} {'Phrasing':<12} {'Depth':<10} {'Pass%':<8} {'Std':<6} {'Time':>7}"
+        )
         lines.append("-" * 112)
         for r in agg_results:
             pct = f"{100 * r.pass_rate:.0f}%"
@@ -159,7 +210,9 @@ def format_results(agg_results: list[AggregatedResult], backend: str, model_name
                 f"{r.depth:<10} {pct:<8} {std:<6} {r.mean_duration_s:>6.1f}s"
             )
     else:
-        lines.append(f"{'#':<4} {'Query':<46} {'Cap':<12} {'Phrasing':<12} {'Depth':<10} {'Pass':<6} {'Time':>7}")
+        lines.append(
+            f"{'#':<4} {'Query':<46} {'Cap':<12} {'Phrasing':<12} {'Depth':<10} {'Pass':<6} {'Time':>7}"
+        )
         lines.append("-" * 108)
         for r in agg_results:
             status = "PASS" if r.pass_rate == 1.0 else "FAIL"
@@ -174,7 +227,9 @@ def format_results(agg_results: list[AggregatedResult], backend: str, model_name
     if multi:
         avg_pass = sum(r.pass_rate for r in agg_results) / total if total else 0
         lines.append("-" * 112)
-        lines.append(f"\nScore: {avg_pass * 100:.1f}% avg pass rate  ({n_runs} runs/task, {total} tasks)")
+        lines.append(
+            f"\nScore: {avg_pass * 100:.1f}% avg pass rate  ({n_runs} runs/task, {total} tasks)"
+        )
     else:
         lines.append("-" * 108)
         lines.append(f"\nScore: {passed}/{total}  ({100 * passed / total:.0f}%)")
@@ -232,8 +287,7 @@ def get_llama_build_date(llama_server_bin: str) -> str:
     # Parse commit hash from --version
     try:
         result = subprocess.run(
-            [llama_server_bin, "--version"],
-            capture_output=True, text=True, timeout=10
+            [llama_server_bin, "--version"], capture_output=True, text=True, timeout=10
         )
         output = result.stdout + result.stderr
         m = re.search(r"version:\s+\d+\s+\(([0-9a-f]+)\)", output)
@@ -256,7 +310,13 @@ def get_llama_build_date(llama_server_bin: str) -> str:
         return "unknown"
 
 
-def save_results(agg_results: list[AggregatedResult], backend: str, model_name: str, n_runs: int, args) -> Path:
+def save_results(
+    agg_results: list[AggregatedResult],
+    backend: str,
+    model_name: str,
+    n_runs: int,
+    args,
+) -> Path:
     timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
     slug = model_name.replace("/", "_")
     suffix = f"_n{n_runs}" if n_runs > 1 else ""
@@ -272,10 +332,23 @@ def save_results(agg_results: list[AggregatedResult], backend: str, model_name: 
         ("hf_file", getattr(args, "hf_file", None)),
         ("local_file", getattr(args, "local_file", None)),
         ("llama_build", getattr(args, "llama_build", None)),
-        ("llama_build_date", (
-            get_llama_build_date(str(Path.home() / ".local" / "llama-cpp" / args.llama_build / "bin" / "llama-server"))
-            if getattr(args, "llama_build", None) else "N/A"
-        )),
+        (
+            "llama_build_date",
+            (
+                get_llama_build_date(
+                    str(
+                        Path.home()
+                        / ".local"
+                        / "llama-cpp"
+                        / args.llama_build
+                        / "bin"
+                        / "llama-server"
+                    )
+                )
+                if getattr(args, "llama_build", None)
+                else "N/A"
+            ),
+        ),
         ("port", getattr(args, "port", None)),
         ("runs", n_runs),
         ("no_reset", getattr(args, "no_reset", False)),
@@ -316,7 +389,9 @@ def save_results(agg_results: list[AggregatedResult], backend: str, model_name: 
     breakdown_lines.append("\n**By phrasing:**")
     for phrasing, group in sorted(phrasing_groups.items()):
         avg = sum(r.pass_rate for r in group) / len(group)
-        breakdown_lines.append(f"  {phrasing:<12} {avg * 100:>5.1f}%  ({len(group)} tasks)")
+        breakdown_lines.append(
+            f"  {phrasing:<12} {avg * 100:>5.1f}%  ({len(group)} tasks)"
+        )
 
     depth_groups: dict[str, list[AggregatedResult]] = {}
     for r in agg_results:
@@ -326,14 +401,18 @@ def save_results(agg_results: list[AggregatedResult], backend: str, model_name: 
         group = depth_groups.get(depth, [])
         if group:
             avg = sum(r.pass_rate for r in group) / len(group)
-            breakdown_lines.append(f"  {depth:<10} {avg * 100:>5.1f}%  ({len(group)} tasks)")
+            breakdown_lines.append(
+                f"  {depth:<10} {avg * 100:>5.1f}%  ({len(group)} tasks)"
+            )
 
     breakdown_section = "## Breakdown\n\n" + "\n".join(breakdown_lines)
 
     # --- Task table ---
     table_lines = []
     if multi:
-        table_lines.append(f"{'#':<4} {'Query':<46} {'Cap':<12} {'Phrasing':<12} {'Depth':<10} {'Pass%':<8} {'Std':<6} {'Time':>7}")
+        table_lines.append(
+            f"{'#':<4} {'Query':<46} {'Cap':<12} {'Phrasing':<12} {'Depth':<10} {'Pass%':<8} {'Std':<6} {'Time':>7}"
+        )
         table_lines.append("-" * 112)
         for r in agg_results:
             pct = f"{100 * r.pass_rate:.0f}%"
@@ -344,7 +423,9 @@ def save_results(agg_results: list[AggregatedResult], backend: str, model_name: 
                 f"{r.depth:<10} {pct:<8} {std:<6} {r.mean_duration_s:>6.1f}s"
             )
     else:
-        table_lines.append(f"{'#':<4} {'Query':<46} {'Cap':<12} {'Phrasing':<12} {'Depth':<10} {'Pass':<6} {'Time':>7}")
+        table_lines.append(
+            f"{'#':<4} {'Query':<46} {'Cap':<12} {'Phrasing':<12} {'Depth':<10} {'Pass':<6} {'Time':>7}"
+        )
         table_lines.append("-" * 108)
         for r in agg_results:
             status = "PASS" if r.pass_rate == 1.0 else "FAIL"
@@ -366,24 +447,36 @@ def save_results(agg_results: list[AggregatedResult], backend: str, model_name: 
     return out_path
 
 
-def print_results(agg_results: list[AggregatedResult], backend: str, model_name: str) -> None:
+def print_results(
+    agg_results: list[AggregatedResult], backend: str, model_name: str
+) -> None:
     print()
     print(format_results(agg_results, backend, model_name))
     print()
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Run taxonomy-driven home assistant benchmark.")
-    parser.add_argument("--task", type=int, default=None, help="Run a single task by ID (1-100)")
+    parser = argparse.ArgumentParser(
+        description="Run taxonomy-driven home assistant benchmark."
+    )
+    parser.add_argument(
+        "--task", type=int, default=None, help="Run a single task by ID (1-100)"
+    )
     parser.add_argument(
         "--backend",
         default="local",
         choices=["local", "openai"],
         help="Backend to use: 'local' (llama-server) or 'openai' (gpt-4o-mini). Default: local.",
     )
-    parser.add_argument("--hf-repo", default=None, help="HuggingFace repo ID for the GGUF model")
+    parser.add_argument(
+        "--hf-repo", default=None, help="HuggingFace repo ID for the GGUF model"
+    )
     parser.add_argument("--hf-file", default=None, help="GGUF filename within the repo")
-    parser.add_argument("--local-file", default=None, help="Path to a local GGUF file to serve with llama-server")
+    parser.add_argument(
+        "--local-file",
+        default=None,
+        help="Path to a local GGUF file to serve with llama-server",
+    )
     parser.add_argument(
         "--llama-build",
         default=None,
@@ -393,12 +486,23 @@ if __name__ == "__main__":
             "instead of the llama-server resolved from PATH."
         ),
     )
-    parser.add_argument("--port", type=int, default=8080,
-                        help="Port for llama-server (default 8080). Use different ports to run benchmarks in parallel.")
-    parser.add_argument("--runs", type=int, default=1,
-                        help="Runs per task for statistical reliability (default 1)")
-    parser.add_argument("--no-reset", action="store_true",
-                        help="Skip state reset between tasks (useful for debugging multi-turn chains)")
+    parser.add_argument(
+        "--port",
+        type=int,
+        default=8080,
+        help="Port for llama-server (default 8080). Use different ports to run benchmarks in parallel.",
+    )
+    parser.add_argument(
+        "--runs",
+        type=int,
+        default=1,
+        help="Runs per task for statistical reliability (default 1)",
+    )
+    parser.add_argument(
+        "--no-reset",
+        action="store_true",
+        help="Skip state reset between tasks (useful for debugging multi-turn chains)",
+    )
     parser.add_argument(
         "--raw-tool-call-parsing",
         action="store_true",
@@ -414,12 +518,26 @@ if __name__ == "__main__":
     if bool(args.hf_repo) != bool(args.hf_file):
         parser.error("--hf-repo and --hf-file must be used together")
 
-    if args.backend == "local" and not args.hf_repo and not args.hf_file and not args.local_file:
-        parser.error("When using the local backend you must specify either --hf-repo/--hf-file or --local-file.")
+    if (
+        args.backend == "local"
+        and not args.hf_repo
+        and not args.hf_file
+        and not args.local_file
+    ):
+        parser.error(
+            "When using the local backend you must specify either --hf-repo/--hf-file or --local-file."
+        )
 
     llama_server_bin = "llama-server"
     if args.llama_build:
-        resolved = Path.home() / ".local" / "llama-cpp" / args.llama_build / "bin" / "llama-server"
+        resolved = (
+            Path.home()
+            / ".local"
+            / "llama-cpp"
+            / args.llama_build
+            / "bin"
+            / "llama-server"
+        )
         if not resolved.exists():
             parser.error(
                 f"--llama-build {args.llama_build!r}: binary not found at {resolved}"
@@ -434,15 +552,26 @@ if __name__ == "__main__":
                 print(f"Warning: --local-file ignored for backend '{args.backend}'")
             else:
                 print(f"Starting llama-server ({Path(args.local_file).name})...")
-                server_proc = start_llama_server(model_path=args.local_file, llama_server_bin=llama_server_bin, port=args.port)
+                server_proc = start_llama_server(
+                    model_path=args.local_file,
+                    llama_server_bin=llama_server_bin,
+                    port=args.port,
+                )
                 model_name_override = Path(args.local_file).name
                 print("llama-server ready.")
         elif args.hf_repo and args.hf_file:
             if args.backend != "local":
-                print(f"Warning: --hf-repo/--hf-file ignored for backend '{args.backend}'")
+                print(
+                    f"Warning: --hf-repo/--hf-file ignored for backend '{args.backend}'"
+                )
             else:
                 print(f"Starting llama-server ({args.hf_file})...")
-                server_proc = start_llama_server(args.hf_repo, args.hf_file, llama_server_bin=llama_server_bin, port=args.port)
+                server_proc = start_llama_server(
+                    args.hf_repo,
+                    args.hf_file,
+                    llama_server_bin=llama_server_bin,
+                    port=args.port,
+                )
                 model_name_override = args.hf_file
                 print("llama-server ready.")
 
@@ -452,11 +581,21 @@ if __name__ == "__main__":
         print(f"Backend: {args.backend} ({model_name})")
         all_agg = []
         for task in tasks:
-            results, assistant_turns = run_task(task, backend=args.backend, n=args.runs, reset_state=not args.no_reset, raw_tool_call_parsing=args.raw_tool_call_parsing, port=args.port, debug=args.debug)
+            results, assistant_turns = run_task(
+                task,
+                backend=args.backend,
+                n=args.runs,
+                reset_state=not args.no_reset,
+                raw_tool_call_parsing=args.raw_tool_call_parsing,
+                port=args.port,
+                debug=args.debug,
+            )
             agg = aggregate_results(task, results)
             all_agg.append(agg)
             if args.debug and agg.pass_rate < 1.0 and assistant_turns:
-                prompt_preview = task.prompt if len(task.prompt) <= 50 else task.prompt[:47] + "..."
+                prompt_preview = (
+                    task.prompt if len(task.prompt) <= 50 else task.prompt[:47] + "..."
+                )
                 print(f"FAIL  {task.id:<4} {prompt_preview}")
                 for turn in assistant_turns:
                     tool_calls = turn.get("tool_calls") or []
@@ -464,16 +603,20 @@ if __name__ == "__main__":
                     if tool_calls:
                         calls_str = ", ".join(
                             f"{tc['function']['name']}({', '.join(f'{k}={v!r}' for k, v in tc['function'].get('arguments', {}).items())})"
-                            if isinstance(tc.get('function', {}).get('arguments'), dict)
+                            if isinstance(tc.get("function", {}).get("arguments"), dict)
                             else f"{tc['function']['name']}({tc['function'].get('arguments', '')})"
                             for tc in tool_calls
                         )
                         print(f"      tool_calls: [{calls_str}]")
                     if content:
-                        preview = content if len(content) <= 120 else content[:117] + "..."
+                        preview = (
+                            content if len(content) <= 120 else content[:117] + "..."
+                        )
                         print(f"      content:    {preview!r}")
         print_results(all_agg, args.backend, model_name)
-        out_path = save_results(all_agg, args.backend, model_name, n_runs=args.runs, args=args)
+        out_path = save_results(
+            all_agg, args.backend, model_name, n_runs=args.runs, args=args
+        )
         print(f"Results saved to {out_path}")
 
     finally:

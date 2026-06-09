@@ -39,7 +39,9 @@ class ActionItem(BaseModel):
     assignee: str = Field(description="Person assigned to the action")
     task: str = Field(description="Description of the task")
     deadline: str = Field(default="", description="When the task is due")
-    context: str = Field(default="", description="Surrounding context from the transcript")
+    context: str = Field(
+        default="", description="Surrounding context from the transcript"
+    )
     priority: str = Field(default="medium", description="high | medium | low")
 
 
@@ -49,12 +51,18 @@ class Commitment(BaseModel):
     person: str = Field(description="Person who made the commitment")
     commitment: str = Field(description="What was committed to")
     deadline: str = Field(default="", description="When it should be done")
-    context: str = Field(default="", description="Surrounding context from the transcript")
+    context: str = Field(
+        default="", description="Surrounding context from the transcript"
+    )
 
 
 class Decision(BaseModel):
     """A decision made during the meeting."""
 
     decision: str = Field(description="The decision that was made")
-    made_by: str = Field(default="", description="Person or group who made the decision")
-    context: str = Field(default="", description="Surrounding context from the transcript")
+    made_by: str = Field(
+        default="", description="Person or group who made the decision"
+    )
+    context: str = Field(
+        default="", description="Surrounding context from the transcript"
+    )

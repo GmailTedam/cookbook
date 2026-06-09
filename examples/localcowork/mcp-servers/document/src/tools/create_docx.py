@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import os
 import re
-from pathlib import Path
 from typing import Any
 
 from pydantic import BaseModel, Field
@@ -68,7 +67,9 @@ class CreateDocx(MCPTool[Params, Result]):
         except MCPError:
             raise
         except Exception as e:
-            raise MCPError(ErrorCodes.INTERNAL_ERROR, f"Failed to create DOCX: {e}") from e
+            raise MCPError(
+                ErrorCodes.INTERNAL_ERROR, f"Failed to create DOCX: {e}"
+            ) from e
 
 
 def _populate_docx(doc: Any, markdown_text: str) -> None:

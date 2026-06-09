@@ -30,7 +30,9 @@ async def test_scan_detects_aws_key(tool: ScanForSecrets, secrets_file: Path) ->
     assert "*" in aws_findings[0].matched_text
 
 
-async def test_scan_detects_private_key(tool: ScanForSecrets, secrets_file: Path) -> None:
+async def test_scan_detects_private_key(
+    tool: ScanForSecrets, secrets_file: Path
+) -> None:
     """Should detect private key headers."""
     params = tool.get_params_model()(path=str(secrets_file))
     result = await tool.execute(params)
@@ -42,7 +44,9 @@ async def test_scan_detects_private_key(tool: ScanForSecrets, secrets_file: Path
     assert len(pk_findings) >= 1
 
 
-async def test_scan_detects_generic_api_key(tool: ScanForSecrets, secrets_file: Path) -> None:
+async def test_scan_detects_generic_api_key(
+    tool: ScanForSecrets, secrets_file: Path
+) -> None:
     """Should detect generic API key patterns."""
     params = tool.get_params_model()(path=str(secrets_file))
     result = await tool.execute(params)
@@ -50,7 +54,9 @@ async def test_scan_detects_generic_api_key(tool: ScanForSecrets, secrets_file: 
     assert result.success is True
     assert result.data is not None
 
-    api_findings = [f for f in result.data.findings if f.finding_type == "generic_api_key"]
+    api_findings = [
+        f for f in result.data.findings if f.finding_type == "generic_api_key"
+    ]
     assert len(api_findings) >= 1
 
 
@@ -59,9 +65,7 @@ async def test_scan_directory(tool: ScanForSecrets, tmp_dir: Path) -> None:
     sub = tmp_dir / "config"
     sub.mkdir()
     (sub / ".env").write_text("AWS_KEY=AKIAIOSFODNN7EXAMPLE\n", encoding="utf-8")
-    (tmp_dir / "app.py").write_text(
-        '# Nothing secret here\nx = 42\n', encoding="utf-8"
-    )
+    (tmp_dir / "app.py").write_text("# Nothing secret here\nx = 42\n", encoding="utf-8")
 
     params = tool.get_params_model()(path=str(tmp_dir))
     result = await tool.execute(params)

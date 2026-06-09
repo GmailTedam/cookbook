@@ -7,6 +7,7 @@ Usage:
     # Requires a local clone of llama.cpp (auto-cloned to /tmp/llama.cpp if absent)
     python benchmark/run.py --backend anthropic --working-dir /tmp/llama.cpp
 """
+
 from __future__ import annotations
 
 import argparse
@@ -16,7 +17,7 @@ import json
 import subprocess
 import sys
 import time
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
 
@@ -27,13 +28,13 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 from local_coding_assistant.agent import Agent
 from local_coding_assistant.config import Config
-from local_coding_assistant.context import ContextManager
 from local_coding_assistant.llm import LLMResponse, get_llm_client
 from local_coding_assistant.server import start_local_server
 from local_coding_assistant.tools import set_working_directory
 
 
 # ── Metrics dataclass ─────────────────────────────────────────────────────────
+
 
 @dataclass
 class TaskResult:
@@ -51,6 +52,7 @@ class TaskResult:
 
 
 # ── Instrumented LLM wrapper ──────────────────────────────────────────────────
+
 
 class InstrumentedLLMClient:
     """Wraps any LLMClient to capture per-task token counts and call counts."""
@@ -80,6 +82,7 @@ class InstrumentedLLMClient:
 
 
 # ── Task runner ───────────────────────────────────────────────────────────────
+
 
 def run_task(
     task: Task,
@@ -135,6 +138,7 @@ def run_task(
 
 
 # ── Output helpers ────────────────────────────────────────────────────────────
+
 
 def print_summary(
     results: list[TaskResult], backend: str, model: str, date: str
@@ -213,24 +217,30 @@ def ensure_llamacpp_repo(working_dir: Path) -> None:
 
 # ── CLI ───────────────────────────────────────────────────────────────────────
 
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="Run the local-coding-assistant benchmark"
     )
     parser.add_argument(
-        "--backend", required=True, choices=["anthropic", "local"],
+        "--backend",
+        required=True,
+        choices=["anthropic", "local"],
         help="LLM backend to use",
     )
     parser.add_argument(
-        "--model", default=None,
+        "--model",
+        default=None,
         help="Model name (Anthropic model ID or HuggingFace/GGUF path for local)",
     )
     parser.add_argument(
-        "--task", default=None,
+        "--task",
+        default=None,
         help="Comma-separated task IDs to run (default: all 10)",
     )
     parser.add_argument(
-        "--working-dir", default=None,
+        "--working-dir",
+        default=None,
         help="Working directory for agent tool calls (default: project root)",
     )
     args = parser.parse_args()
@@ -260,8 +270,7 @@ def main() -> None:
     )
 
     working_dir = (
-        Path(args.working_dir).resolve() if args.working_dir
-        else LLAMACPP_DEFAULT_DIR
+        Path(args.working_dir).resolve() if args.working_dir else LLAMACPP_DEFAULT_DIR
     )
 
     ensure_llamacpp_repo(working_dir)

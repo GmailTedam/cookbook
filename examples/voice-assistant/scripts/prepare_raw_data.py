@@ -59,7 +59,9 @@ def main(*, dry_run: bool) -> None:
     print(f"  Most common: {counts.most_common(3)}")
     print(f"  Rarest:      {counts.most_common()[-3:]}")
 
-    print(f"\nStratified split: {1 - TEST_SIZE:.0%} train / {TEST_SIZE:.0%} test (seed={SEED})")
+    print(
+        f"\nStratified split: {1 - TEST_SIZE:.0%} train / {TEST_SIZE:.0%} test (seed={SEED})"
+    )
     indices = np.arange(len(ds))
     train_idx, test_idx = train_test_split(
         indices,
@@ -76,9 +78,13 @@ def main(*, dry_run: bool) -> None:
     test_counts = Counter(function_names[i] for i in test_idx_sorted)
     print("\nPer-function counts (5 most common + 5 rarest):")
     print(f"  {'function':<45} {'total':>7} {'train':>7} {'test':>6}")
-    sample_funcs = [f for f, _ in counts.most_common(5)] + [f for f, _ in counts.most_common()[-5:]]
+    sample_funcs = [f for f, _ in counts.most_common(5)] + [
+        f for f, _ in counts.most_common()[-5:]
+    ]
     for func in sample_funcs:
-        print(f"  {func:<45} {counts[func]:>7,} {train_counts[func]:>7,} {test_counts[func]:>6,}")
+        print(
+            f"  {func:<45} {counts[func]:>7,} {train_counts[func]:>7,} {test_counts[func]:>6,}"
+        )
 
     print("\nMaterialising splits (dropping _function_name helper column)...")
     splits = DatasetDict(

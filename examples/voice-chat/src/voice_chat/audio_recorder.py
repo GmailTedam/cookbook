@@ -1,7 +1,6 @@
 import threading
 import time
 from typing import Callable, Optional
-from pathlib import Path
 import wave
 
 import numpy as np
@@ -46,7 +45,9 @@ class AudioRecorder:
         self.silence_duration = 0.0  # Duration of current silence
         self.max_silence_duration = None  # Max silence before stopping
         self.last_chunk_time = None
-        self.has_detected_sound = False  # Only start silence timer after sound is detected
+        self.has_detected_sound = (
+            False  # Only start silence timer after sound is detected
+        )
 
     def start_recording(
         self,
@@ -97,7 +98,7 @@ class AudioRecorder:
 
         self.recording_thread = threading.Thread(target=self._record_loop)
         self.recording_thread.start()
-        
+
         if silence_duration:
             print(
                 f"Recording started at {self.sample_rate}Hz... (will auto-stop after {silence_duration}s of silence)"
@@ -134,26 +135,26 @@ class AudioRecorder:
             from rich.console import Console
             from rich.text import Text
             import sys
-            
+
             # Calculate energy level
             normalized = chunk.astype(np.float32) / 32768.0
             energy = np.sqrt(np.mean(normalized**2))
-            
+
             console = Console(file=sys.stdout, force_terminal=True)
-            
+
             # Amplify the visualization scale for better visibility
             energy_percent = min(energy * 500, 100)  # Scale to 0-100%
-            
+
             # Create colored status indicator (fixed width to prevent shifting)
             if is_silent:
                 status = Text("🔇 SILENT  ", style="red bold")
             else:
                 status = Text("🎤 SPEAKING", style="green bold")
-            
+
             # Create visual bar using rich characters
             bar_width = 30
             filled_width = int((energy_percent / 100) * bar_width)
-            
+
             if energy_percent > 80:
                 bar_style = "red on red"
             elif energy_percent > 50:
@@ -162,32 +163,40 @@ class AudioRecorder:
                 bar_style = "green on green"
             else:
                 bar_style = "blue on blue"
-            
+
             # Create the bar visualization
             filled_bar = "█" * filled_width
             empty_bar = "░" * (bar_width - filled_width)
-            
-            bar_text = Text(filled_bar, style=bar_style) + Text(empty_bar, style="dim white")
-            
+
+            bar_text = Text(filled_bar, style=bar_style) + Text(
+                empty_bar, style="dim white"
+            )
+
             # Print the complete line with proper overwrite
             output = Text.assemble(
-                status, " ",
-                Text("Audio: "), bar_text,
+                status,
+                " ",
+                Text("Audio: "),
+                bar_text,
                 Text(f" {energy_percent:5.1f}% ", style="cyan"),
-                Text(f"({energy:.6f})", style="dim")
+                Text(f"({energy:.6f})", style="dim"),
             )
-            
+
             # Clear line and print new content
             console.print("\r" + " " * 80, end="\r")  # Clear the line first
             console.print(output, end="", highlight=False)
-            
+
         except ImportError:
             # Fallback to simple text if rich is not available
-            energy = np.sqrt(np.mean((chunk.astype(np.float32) / 32768.0)**2))
+            energy = np.sqrt(np.mean((chunk.astype(np.float32) / 32768.0) ** 2))
             energy_percent = min(energy * 500, 100)
             status = "SILENT" if is_silent else "SPEAKING"
             bar = "=" * int(energy_percent / 3)  # Simple text bar
-            print(f"\r{status} Audio: {bar:<30} {energy_percent:5.1f}%", end="", flush=True)
+            print(
+                f"\r{status} Audio: {bar:<30} {energy_percent:5.1f}%",
+                end="",
+                flush=True,
+            )
 
     def _record_loop(self):
         """Internal loop for recording audio chunks."""
@@ -224,7 +233,11 @@ class AudioRecorder:
 
                 # Call callback with the audio chunk if provided
                 if self.callback:
-                    callback_is_silent = is_silent if self.max_silence_duration else self._is_silent(audio_chunk)
+                    callback_is_silent = (
+                        is_silent
+                        if self.max_silence_duration
+                        else self._is_silent(audio_chunk)
+                    )
                     self.callback(audio_chunk, callback_is_silent)
 
             except Exception as e:
@@ -239,7 +252,7 @@ class AudioRecorder:
             numpy array of the recorded audio
         """
         was_recording = self.is_recording or len(self.frames) > 0
-        
+
         if not was_recording:
             print("Not currently recording!")
             return np.array([])

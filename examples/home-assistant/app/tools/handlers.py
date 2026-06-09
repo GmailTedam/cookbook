@@ -20,27 +20,35 @@ def lock_door(door: str, state: str) -> dict:
 def get_device_status(device_type: str, room: str = None) -> dict:
     if device_type == "lights":
         if room:
-            return {"device_type": "lights", "room": room, "status": home_state["lights"].get(room)}
+            return {
+                "device_type": "lights",
+                "room": room,
+                "status": home_state["lights"].get(room),
+            }
         return {"device_type": "lights", "status": home_state["lights"]}
     elif device_type == "thermostat":
         return {"device_type": "thermostat", "status": home_state["thermostat"]}
     elif device_type == "door":
         if room:
-            return {"device_type": "door", "door": room, "status": home_state["doors"].get(room)}
+            return {
+                "device_type": "door",
+                "door": room,
+                "status": home_state["doors"].get(room),
+            }
         return {"device_type": "door", "status": home_state["doors"]}
     else:  # "all"
         return {
-            "lights":       home_state["lights"],
-            "thermostat":   home_state["thermostat"],
-            "doors":        home_state["doors"],
+            "lights": home_state["lights"],
+            "thermostat": home_state["thermostat"],
+            "doors": home_state["doors"],
             "active_scene": home_state["active_scene"],
         }
 
 
 def set_scene(scene: str) -> dict:
     lights = home_state["lights"]
-    doors  = home_state["doors"]
-    therm  = home_state["thermostat"]
+    doors = home_state["doors"]
+    therm = home_state["thermostat"]
 
     if scene == "movie_night":
         lights["living_room"]["state"] = "on"
@@ -80,10 +88,10 @@ def intent_unclear(reason: str = "unknown") -> dict:
 
 
 TOOL_HANDLERS = {
-    "toggle_lights":    toggle_lights,
-    "set_thermostat":   set_thermostat,
-    "lock_door":        lock_door,
+    "toggle_lights": toggle_lights,
+    "set_thermostat": set_thermostat,
+    "lock_door": lock_door,
     "get_device_status": get_device_status,
-    "set_scene":        set_scene,
-    "intent_unclear":   intent_unclear,
+    "set_scene": set_scene,
+    "intent_unclear": intent_unclear,
 }

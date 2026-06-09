@@ -56,9 +56,7 @@ def cosine_similarity(a: list[float], b: list[float]) -> float:
     same dimensionality.
     """
     if len(a) != len(b):
-        raise ValueError(
-            f"Vectors must have equal length (got {len(a)} and {len(b)})"
-        )
+        raise ValueError(f"Vectors must have equal length (got {len(a)} and {len(b)})")
 
     dot = sum(x * y for x, y in zip(a, b))
     norm_a = math.sqrt(sum(x * x for x in a))

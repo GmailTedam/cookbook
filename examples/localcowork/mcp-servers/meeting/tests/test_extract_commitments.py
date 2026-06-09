@@ -145,9 +145,7 @@ async def test_multiple_commitments_same_person(tool: ExtractCommitments) -> Non
     assert result.success is True
     assert result.data is not None
 
-    alice_commitments = [
-        c for c in result.data.commitments if c.person == "Alice"
-    ]
+    alice_commitments = [c for c in result.data.commitments if c.person == "Alice"]
     assert len(alice_commitments) >= 2
 
 

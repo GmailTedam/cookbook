@@ -81,7 +81,9 @@ class TestSearchDocuments:
         assert len(result.data.results) == 0
 
     @pytest.mark.asyncio
-    async def test_search_identical_query_deterministic(self, indexed_dir: Path) -> None:
+    async def test_search_identical_query_deterministic(
+        self, indexed_dir: Path
+    ) -> None:
         """Same query should produce identical results (deterministic embeddings)."""
         tool = SearchDocuments()
         params = Params(query="roadmap Q3")

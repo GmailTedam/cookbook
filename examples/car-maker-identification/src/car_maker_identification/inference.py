@@ -18,7 +18,7 @@ def get_structured_model_output(
 ) -> Union[CarIdentificationOutputType, List[CarIdentificationOutputType], None]:
     """
     Gets structured model output for single image or batch of images.
-    
+
     Args:
         model: The model to use for inference
         processor: The processor to use for preprocessing
@@ -26,7 +26,7 @@ def get_structured_model_output(
         user_prompt: User prompt for the conversation
         images: Single PIL Image or list of PIL Images
         max_new_tokens: Maximum number of tokens to generate
-    
+
     Returns:
         Single CarIdentificationOutputType or list of CarIdentificationOutputType, or None if error
     """
@@ -51,7 +51,9 @@ def get_structured_model_output(
             ]
         )
 
-        response: str = outlines_model(prompt, CarIdentificationOutputType, max_new_tokens=max_new_tokens)
+        response: str = outlines_model(
+            prompt, CarIdentificationOutputType, max_new_tokens=max_new_tokens
+        )
 
         try:
             # Parse the response into the structured output type
@@ -61,7 +63,7 @@ def get_structured_model_output(
             print("Error generating structured output: ", e)
             print("Raw model output: ", response)
             return None
-    
+
     else:
         # Batch case
         prompts = []
@@ -85,20 +87,26 @@ def get_structured_model_output(
 
         try:
             # Use batch processing with output type specified
-            responses: List[str] = outlines_model.batch(prompts, output_type=CarIdentificationOutputType, max_new_tokens=max_new_tokens)
-            
+            responses: List[str] = outlines_model.batch(
+                prompts,
+                output_type=CarIdentificationOutputType,
+                max_new_tokens=max_new_tokens,
+            )
+
             parsed_responses = []
             for i, response in enumerate(responses):
                 try:
-                    parsed_response = CarIdentificationOutputType.model_validate_json(response)
+                    parsed_response = CarIdentificationOutputType.model_validate_json(
+                        response
+                    )
                     parsed_responses.append(parsed_response)
                 except Exception as e:
                     print(f"Error parsing response {i}: {e}")
                     print(f"Raw model output {i}: {response}")
                     parsed_responses.append(None)
-            
+
             return parsed_responses
-        
+
         except Exception as e:
             print("Error in batch processing: ", e)
             return None
@@ -114,7 +122,7 @@ def get_structured_model_output_batch(
 ) -> List[CarIdentificationOutputType | None]:
     """
     Dedicated batch processing function for structured model output.
-    
+
     Args:
         model: The model to use for inference
         processor: The processor to use for preprocessing
@@ -122,13 +130,14 @@ def get_structured_model_output_batch(
         user_prompt: User prompt for the conversation
         images: List of PIL Images to process
         max_new_tokens: Maximum number of tokens to generate
-    
+
     Returns:
         List of CarIdentificationOutputType or None for each image
     """
     return get_structured_model_output(
         model, processor, system_prompt, user_prompt, images, max_new_tokens
     )
+
 
 def get_model_output(
     model: AutoModelForImageTextToText,

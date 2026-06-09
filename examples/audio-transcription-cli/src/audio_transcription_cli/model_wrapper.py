@@ -9,10 +9,11 @@ from .audio_preprocessing import AudioChunker
 from .config import Config
 from .model_downloader import ModelDownloader
 
+
 class LFM2AudioWrapper:
     """Wrapper for llama-lfm2-audio binary."""
 
-    def __init__(self, model_downloader: ModelDownloader,  config: Config):
+    def __init__(self, model_downloader: ModelDownloader, config: Config):
         """
         Initialize the model wrapper.
 

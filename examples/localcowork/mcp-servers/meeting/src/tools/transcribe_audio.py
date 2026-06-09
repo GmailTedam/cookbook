@@ -15,11 +15,12 @@ from pathlib import Path
 from pydantic import BaseModel, Field
 
 # ─── Shared base import ──────────────────────────────────────────────────────
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "..", "_shared", "py"))
+sys.path.insert(
+    0, os.path.join(os.path.dirname(__file__), "..", "..", "..", "_shared", "py")
+)
 
 from mcp_base import MCPError, MCPResult, MCPTool, ErrorCodes  # noqa: E402
 
-from meeting_types import Segment  # noqa: E402
 from transcription import SUPPORTED_EXTENSIONS, get_engine  # noqa: E402
 
 
@@ -46,7 +47,9 @@ class SegmentDict(BaseModel):
 class Result(BaseModel):
     """Return value for meeting.transcribe_audio."""
 
-    transcript: list[SegmentDict] = Field(description="Ordered list of transcript segments")
+    transcript: list[SegmentDict] = Field(
+        description="Ordered list of transcript segments"
+    )
     duration_seconds: float = Field(description="Total audio duration in seconds")
 
 

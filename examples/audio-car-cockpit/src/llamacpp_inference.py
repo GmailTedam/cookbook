@@ -84,10 +84,17 @@ def spawn_embedding_runtime(
 
     try:
         # Use Popen for non-blocking execution
-        process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
+        process = subprocess.Popen(
+            command,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            start_new_session=True,
+        )
 
     except FileNotFoundError:
-        raise FileNotFoundError(f"{executable} command not found. Please ensure it is installed and in your PATH.")
+        raise FileNotFoundError(
+            f"{executable} command not found. Please ensure it is installed and in your PATH."
+        )
 
     # Wait for server to be ready
     print(f"Waiting for {executable} to start, serving {file_name}...")
@@ -154,7 +161,9 @@ class ToolCallingRuntime:
     max_tokens: int = 4096
 
     def __post_init__(self):
-        self.client = httpx.Client(transport=RetryTransport(retry=Retry(total=3, backoff_factor=0.1)))
+        self.client = httpx.Client(
+            transport=RetryTransport(retry=Retry(total=3, backoff_factor=0.1))
+        )
 
         self.default_completion_params: dict[str, float | int | bool] = {
             "temperature": 0.0,
@@ -162,16 +171,20 @@ class ToolCallingRuntime:
         }
 
         path_functions_def: Path = Path(__file__).parent.parent / "functions.json"
-        assert path_functions_def.exists(), f"Function definition file not found: {path_functions_def}"
+        assert path_functions_def.exists(), (
+            f"Function definition file not found: {path_functions_def}"
+        )
 
-        self.list_functions: list[dict] = json.loads(path_functions_def.read_bytes())["functions"]
+        self.list_functions: list[dict] = json.loads(path_functions_def.read_bytes())[
+            "functions"
+        ]
 
         # Prepare as a string with a flat layout
-        self.all_functions_no_indent: str = json.dumps(self.list_functions, indent=2, ensure_ascii=False)
-
-        _instructions = (
-            """If you call a function, also output a brief message for the user. The message should be concise."""
+        self.all_functions_no_indent: str = json.dumps(
+            self.list_functions, indent=2, ensure_ascii=False
         )
+
+        _instructions = """If you call a function, also output a brief message for the user. The message should be concise."""
 
         self.system_prompt = f"""List of tools:
 
@@ -263,9 +276,13 @@ class ToolCallingRuntime:
     ) -> tuple[str | None, str]: ...
 
     @overload
-    def completion(self, content: str, stream: bool = True) -> AsyncGenerator[str, None]: ...
+    def completion(
+        self, content: str, stream: bool = True
+    ) -> AsyncGenerator[str, None]: ...
 
-    def completion(self, content: str, stream: bool = False) -> tuple[str | None, str] | AsyncGenerator[str, None]:
+    def completion(
+        self, content: str, stream: bool = False
+    ) -> tuple[str | None, str] | AsyncGenerator[str, None]:
         try:
             if stream:
                 return self._completion_stream(content)

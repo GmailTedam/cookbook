@@ -68,7 +68,9 @@ def smoke_test() -> str:
     )
 
     print("Loading 5 samples from published test split...", flush=True)
-    ds = load_dataset("Paulescu/OHF-Voice-audio-20260504", split="test").select(range(5))
+    ds = load_dataset("Paulescu/OHF-Voice-audio-20260504", split="test").select(
+        range(5)
+    )
 
     out_lines: list[str] = []
     for i, row in enumerate(ds):
@@ -83,7 +85,9 @@ def smoke_test() -> str:
         chat.new_turn("assistant")
 
         with torch.no_grad():
-            tokens = [t.item() for t in model.generate_sequential(**chat, max_new_tokens=64)]
+            tokens = [
+                t.item() for t in model.generate_sequential(**chat, max_new_tokens=64)
+            ]
         pred = processor.text.decode(tokens, skip_special_tokens=True).strip()
 
         out_lines.append(f"[{i + 1}/5]")

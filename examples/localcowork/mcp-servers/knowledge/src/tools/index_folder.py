@@ -18,7 +18,9 @@ from pathlib import Path
 from pydantic import BaseModel, Field
 
 # ─── Shared base import ──────────────────────────────────────────────────────
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "..", "_shared", "py"))
+sys.path.insert(
+    0, os.path.join(os.path.dirname(__file__), "..", "..", "..", "_shared", "py")
+)
 
 from mcp_base import MCPError, MCPResult, MCPTool, ErrorCodes  # noqa: E402
 
@@ -28,7 +30,16 @@ from embeddings import generate_embedding, serialize_embedding  # noqa: E402
 # ─── Constants ────────────────────────────────────────────────────────────────
 
 MAX_CHUNK_CHARS: int = 500
-DEFAULT_FILE_TYPES: list[str] = [".txt", ".md", ".py", ".ts", ".js", ".html", ".css", ".json"]
+DEFAULT_FILE_TYPES: list[str] = [
+    ".txt",
+    ".md",
+    ".py",
+    ".ts",
+    ".js",
+    ".html",
+    ".css",
+    ".json",
+]
 
 
 # ─── Params / Result ─────────────────────────────────────────────────────────
@@ -126,22 +137,24 @@ class IndexFolder(MCPTool[Params, Result]):
             documents_indexed += 1
 
         db.commit()
-        return MCPResult(success=True, data=Result(
-            documents_indexed=documents_indexed,
-            chunks_created=chunks_created,
-        ))
+        return MCPResult(
+            success=True,
+            data=Result(
+                documents_indexed=documents_indexed,
+                chunks_created=chunks_created,
+            ),
+        )
 
 
 # ─── Helpers ──────────────────────────────────────────────────────────────────
 
 
-def _collect_files(
-    folder: Path, extensions: set[str], recursive: bool
-) -> list[Path]:
+def _collect_files(folder: Path, extensions: set[str], recursive: bool) -> list[Path]:
     """Return all files under *folder* whose suffix is in *extensions*."""
     pattern = "**/*" if recursive else "*"
     return sorted(
-        p for p in folder.glob(pattern)
+        p
+        for p in folder.glob(pattern)
         if p.is_file() and p.suffix.lower() in extensions
     )
 

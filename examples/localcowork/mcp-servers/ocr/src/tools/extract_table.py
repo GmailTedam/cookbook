@@ -58,8 +58,12 @@ class ExtractTable(MCPTool[Params, Result]):
             # 1. Try LFM Vision for image-based table extraction (ADR-004)
             if ext not in (".csv", ".tsv"):
                 try:
-                    headers, rows = await _extract_table_with_vision(params.path, params.page)
-                    return MCPResult(success=True, data=Result(headers=headers, rows=rows))
+                    headers, rows = await _extract_table_with_vision(
+                        params.path, params.page
+                    )
+                    return MCPResult(
+                        success=True, data=Result(headers=headers, rows=rows)
+                    )
                 except (ImportError, MCPError):
                     pass  # Vision not available, fall through
 
@@ -78,7 +82,9 @@ class ExtractTable(MCPTool[Params, Result]):
         except MCPError:
             raise
         except Exception as e:
-            raise MCPError(ErrorCodes.INTERNAL_ERROR, f"Failed to extract table: {e}") from e
+            raise MCPError(
+                ErrorCodes.INTERNAL_ERROR, f"Failed to extract table: {e}"
+            ) from e
 
 
 # ─── Engine: LFM Vision (via model-gateway) ─────────────────────────────────
@@ -136,7 +142,9 @@ async def _extract_table_with_vision(
 
     try:
         async with aiohttp.ClientSession() as session:
-            async with session.post(url, json=payload, timeout=aiohttp.ClientTimeout(total=60)) as resp:
+            async with session.post(
+                url, json=payload, timeout=aiohttp.ClientTimeout(total=60)
+            ) as resp:
                 if resp.status != 200:
                     raise ImportError(f"Vision model returned {resp.status}")
                 result = await resp.json()

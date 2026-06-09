@@ -12,8 +12,6 @@ from pathlib import Path
 import pytest
 
 from db import get_db
-from tools.index_folder import IndexFolder
-from tools.index_folder import Params as IndexParams
 from tools.update_index import UpdateIndex, Params
 
 

@@ -86,13 +86,13 @@ def run_backfill(args: argparse.Namespace, predict: PredictFn, mname: str) -> No
 
     locations = _build_location_list(args.location)
 
-    today = datetime.now(timezone.utc).replace(hour=12, minute=0, second=0, microsecond=0)
+    today = datetime.now(timezone.utc).replace(
+        hour=12, minute=0, second=0, microsecond=0
+    )
     dates = [today - timedelta(days=d) for d in range(args.days)]
 
     tasks: list[tuple[Location, str]] = [
-        (loc, ts.isoformat())
-        for loc in locations
-        for ts in dates
+        (loc, ts.isoformat()) for loc in locations for ts in dates
     ]
 
     label = args.location if args.location else f"all ({len(locations)} locations)"
@@ -104,8 +104,12 @@ def run_backfill(args: argparse.Namespace, predict: PredictFn, mname: str) -> No
     def _process(loc: Location, timestamp: str) -> str:
         try:
             with ThreadPoolExecutor(max_workers=2) as pool:
-                rgb_f = pool.submit(fetch_rgb, loc.lon, loc.lat, timestamp, args.size_km)
-                swir_f = pool.submit(fetch_swir, loc.lon, loc.lat, timestamp, args.size_km)
+                rgb_f = pool.submit(
+                    fetch_rgb, loc.lon, loc.lat, timestamp, args.size_km
+                )
+                swir_f = pool.submit(
+                    fetch_swir, loc.lon, loc.lat, timestamp, args.size_km
+                )
                 rgb_bytes = rgb_f.result()
                 swir_bytes = swir_f.result()
         except requests.HTTPError as exc:
@@ -113,10 +117,16 @@ def run_backfill(args: argparse.Namespace, predict: PredictFn, mname: str) -> No
 
         prediction = predict(rgb_bytes, swir_bytes)
         row_id = insert_prediction(
-            conn, loc.lon, loc.lat, timestamp, args.size_km,
+            conn,
+            loc.lon,
+            loc.lat,
+            timestamp,
+            args.size_km,
             source="backfill",
-            rgb_path=None, swir_path=None,
-            prediction=prediction, model=mname,
+            rgb_path=None,
+            swir_path=None,
+            prediction=prediction,
+            model=mname,
             region_id=loc.id,
         )
         rgb_path, swir_path = _save_images(row_id, rgb_bytes, swir_bytes)
@@ -129,8 +139,7 @@ def run_backfill(args: argparse.Namespace, predict: PredictFn, mname: str) -> No
 
     with ThreadPoolExecutor(max_workers=args.concurrency) as pool:
         futures = {
-            pool.submit(_process, loc, ts): (loc.id, ts[:10])
-            for loc, ts in tasks
+            pool.submit(_process, loc, ts): (loc.id, ts[:10]) for loc, ts in tasks
         }
         for future in as_completed(futures):
             loc_id, date = futures[future]

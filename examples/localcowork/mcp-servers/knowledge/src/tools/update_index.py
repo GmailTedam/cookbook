@@ -17,7 +17,9 @@ from pathlib import Path
 from pydantic import BaseModel, Field
 
 # ─── Shared base import ──────────────────────────────────────────────────────
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "..", "_shared", "py"))
+sys.path.insert(
+    0, os.path.join(os.path.dirname(__file__), "..", "..", "..", "_shared", "py")
+)
 
 from mcp_base import MCPError, MCPResult, MCPTool, ErrorCodes  # noqa: E402
 
@@ -69,9 +71,7 @@ class UpdateIndex(MCPTool[Params, Result]):
             disk_files = {str(scan_root.resolve()): scan_root}
         else:
             disk_files = {
-                str(p.resolve()): p
-                for p in scan_root.rglob("*")
-                if p.is_file()
+                str(p.resolve()): p for p in scan_root.rglob("*") if p.is_file()
             }
 
         # Fetch indexed documents under this path prefix
@@ -131,11 +131,14 @@ class UpdateIndex(MCPTool[Params, Result]):
 
         db.commit()
 
-        return MCPResult(success=True, data=Result(
-            added=added,
-            updated=updated,
-            removed=removed,
-        ))
+        return MCPResult(
+            success=True,
+            data=Result(
+                added=added,
+                updated=updated,
+                removed=removed,
+            ),
+        )
 
 
 # ─── Helpers ──────────────────────────────────────────────────────────────────

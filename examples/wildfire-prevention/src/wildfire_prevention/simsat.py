@@ -24,7 +24,9 @@ def fetch_image(
         ("size_km", size_km),
         ("return_type", "png"),
     ] + [("spectral_bands", b) for b in bands]
-    response = requests.get(f"{base_url}/data/image/sentinel", params=params, timeout=60)
+    response = requests.get(
+        f"{base_url}/data/image/sentinel", params=params, timeout=60
+    )
     response.raise_for_status()
     return response.content
 
@@ -48,4 +50,6 @@ def fetch_swir(
     base_url: str = SIMSAT_BASE_URL,
 ) -> bytes:
     """Fetch a SWIR composite (B12-B8-B4) optimised for vegetation stress and dryness."""
-    return fetch_image(lon, lat, timestamp, ["swir16", "nir08", "red"], size_km, base_url)
+    return fetch_image(
+        lon, lat, timestamp, ["swir16", "nir08", "red"], size_km, base_url
+    )

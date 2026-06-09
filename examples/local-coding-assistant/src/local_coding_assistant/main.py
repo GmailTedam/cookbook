@@ -25,13 +25,23 @@ def _model_name(config: Config) -> str:
     return f"{config.local_model} @ {config.local_base_url}"
 
 
-
 @click.command()
 @click.option("--backend", default=None, help="LLM backend: anthropic or local")
-@click.option("--model", default=None, help="Model name (Anthropic model ID, or HF path/GGUF for local)")
+@click.option(
+    "--model",
+    default=None,
+    help="Model name (Anthropic model ID, or HF path/GGUF for local)",
+)
 @click.option("--working-dir", default=None, help="Working directory for bash commands")
-@click.option("-p", "--prompt", default=None, help="Run a single prompt non-interactively and exit")
-def main(backend: str | None, model: str | None, working_dir: str | None, prompt: str | None) -> None:
+@click.option(
+    "-p",
+    "--prompt",
+    default=None,
+    help="Run a single prompt non-interactively and exit",
+)
+def main(
+    backend: str | None, model: str | None, working_dir: str | None, prompt: str | None
+) -> None:
     config = load_config()
 
     # CLI flags override env vars

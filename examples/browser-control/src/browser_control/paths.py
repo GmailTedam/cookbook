@@ -9,6 +9,7 @@ def get_path_to_configs() -> str:
 
     return path
 
+
 def get_path_to_media() -> str:
     path = str(Path(__file__).parent.parent.parent / "media")
 
@@ -16,6 +17,7 @@ def get_path_to_media() -> str:
     Path(path).mkdir(parents=True, exist_ok=True)
 
     return path
+
 
 def get_path_model_checkpoints(
     experiment_name: str,

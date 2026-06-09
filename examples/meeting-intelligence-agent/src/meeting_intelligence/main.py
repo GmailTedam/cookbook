@@ -5,7 +5,7 @@ import sys
 import click
 
 from .agent import Agent
-from .config import Config, load_config
+from .config import load_config
 from .llm import get_llm_client
 from .server import start_local_server
 
@@ -20,7 +20,12 @@ BANNER = """
 
 @click.command()
 @click.option("--model", default=None, help="Model name or HuggingFace/GGUF path")
-@click.option("-p", "--prompt", default=None, help="Run a single prompt non-interactively and exit")
+@click.option(
+    "-p",
+    "--prompt",
+    default=None,
+    help="Run a single prompt non-interactively and exit",
+)
 def main(model: str | None, prompt: str | None) -> None:
     config = load_config()
 

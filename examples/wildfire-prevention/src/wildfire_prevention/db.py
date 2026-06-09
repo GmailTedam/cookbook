@@ -64,8 +64,13 @@ def insert_prediction(
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
-            lon, lat, timestamp, size_km, source,
-            rgb_path, swir_path,
+            lon,
+            lat,
+            timestamp,
+            size_km,
+            source,
+            rgb_path,
+            swir_path,
             prediction.get("risk_level"),
             int(bool(prediction.get("dry_vegetation_present"))),
             int(bool(prediction.get("urban_interface"))),

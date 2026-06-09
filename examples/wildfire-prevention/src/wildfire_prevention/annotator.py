@@ -57,7 +57,9 @@ def _encode(image_bytes: bytes) -> str:
     return base64.standard_b64encode(image_bytes).decode()
 
 
-def annotate(rgb_bytes: bytes, swir_bytes: bytes, model: str = MODEL) -> dict[str, object]:
+def annotate(
+    rgb_bytes: bytes, swir_bytes: bytes, model: str = MODEL
+) -> dict[str, object]:
     """Call an Anthropic model with both images and return the parsed annotation dict.
 
     Args:

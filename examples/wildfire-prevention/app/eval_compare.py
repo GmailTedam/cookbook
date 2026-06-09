@@ -30,15 +30,20 @@ EVAL_FIELDS = [
 # Data loading
 # ---------------------------------------------------------------------------
 
+
 @st.cache_data
-def load_eval_run(run_id: str) -> tuple[dict[str, object], list[dict[str, object]]] | None:
+def load_eval_run(
+    run_id: str,
+) -> tuple[dict[str, object], list[dict[str, object]]] | None:
     """Return (meta, results) for a run, or None if no results.json exists."""
     run_dir = EVALS_DIR / run_id
     results_path = run_dir / "results.json"
     meta_path = run_dir / "meta.json"
     if not results_path.exists():
         return None
-    results: list[dict[str, object]] = json.loads(results_path.read_text(encoding="utf-8"))
+    results: list[dict[str, object]] = json.loads(
+        results_path.read_text(encoding="utf-8")
+    )
     meta: dict[str, object] = (
         json.loads(meta_path.read_text(encoding="utf-8"))
         if meta_path.exists()
@@ -67,6 +72,7 @@ def run_label(run_id: str, meta: dict[str, object]) -> str:
 # Metrics helpers
 # ---------------------------------------------------------------------------
 
+
 def compute_summary(results: list[dict[str, object]]) -> dict[str, float]:
     n = len(results)
     if n == 0:
@@ -89,20 +95,33 @@ def compute_summary(results: list[dict[str, object]]) -> dict[str, float]:
     ]
     overall = sum(all_matches) / len(all_matches) if all_matches else 0.0
     avg_lat = sum(float(r["latency_s"]) for r in results) / n  # type: ignore[arg-type]
-    return {"valid_json": valid, "fields_present": present, **field_accs, "overall": overall, "avg_latency_s": avg_lat}
+    return {
+        "valid_json": valid,
+        "fields_present": present,
+        **field_accs,
+        "overall": overall,
+        "avg_latency_s": avg_lat,
+    }
 
 
 def confusion_matrix(results: list[dict[str, object]]) -> pd.DataFrame:
     """3x3 confusion matrix for risk_level (rows=true, cols=predicted)."""
     counts: dict[tuple[str, str], int] = {}
     for r in results:
-        if not r.get("fields_present") or not r.get("ground_truth") or not r.get("prediction"):
+        if (
+            not r.get("fields_present")
+            or not r.get("ground_truth")
+            or not r.get("prediction")
+        ):
             continue
         true_val = str(r["ground_truth"]["risk_level"])  # type: ignore[index]
         pred_val = str(r["prediction"]["risk_level"])  # type: ignore[index]
         counts[(true_val, pred_val)] = counts.get((true_val, pred_val), 0) + 1
 
-    data = {pred: [counts.get((true, pred), 0) for true in RISK_LEVELS] for pred in RISK_LEVELS}
+    data = {
+        pred: [counts.get((true, pred), 0) for true in RISK_LEVELS]
+        for pred in RISK_LEVELS
+    }
     df = pd.DataFrame(data, index=RISK_LEVELS)
     df.index.name = "true \\ predicted"
     return df
@@ -119,13 +138,19 @@ def risk_distribution(results: list[dict[str, object]]) -> pd.DataFrame:
         if r.get("prediction") and r.get("fields_present"):
             lv = str(r["prediction"]["risk_level"])  # type: ignore[index]
             pred_counts[lv] = pred_counts.get(lv, 0) + 1
-    return pd.DataFrame({"true": true_counts, "predicted": pred_counts}, index=RISK_LEVELS)
+    return pd.DataFrame(
+        {"true": true_counts, "predicted": pred_counts}, index=RISK_LEVELS
+    )
 
 
 def wrong_risk_level_rows(results: list[dict[str, object]]) -> list[dict[str, object]]:
     rows = []
     for r in results:
-        if not r.get("fields_present") or not r.get("ground_truth") or not r.get("prediction"):
+        if (
+            not r.get("fields_present")
+            or not r.get("ground_truth")
+            or not r.get("prediction")
+        ):
             continue
         true_val = r["ground_truth"]["risk_level"]  # type: ignore[index]
         pred_val = r["prediction"]["risk_level"]  # type: ignore[index]
@@ -137,6 +162,7 @@ def wrong_risk_level_rows(results: list[dict[str, object]]) -> list[dict[str, ob
 # ---------------------------------------------------------------------------
 # Image helpers
 # ---------------------------------------------------------------------------
+
 
 def find_images(sample_id: str) -> tuple[Path | None, Path | None]:
     """Search data/* directories for rgb.png and swir.png for a sample_id.
@@ -169,6 +195,7 @@ def img_to_data_url(path: Path) -> str:
 # ---------------------------------------------------------------------------
 # Page sections
 # ---------------------------------------------------------------------------
+
 
 def render_summary_tab(
     selected_run_ids: list[str],
@@ -239,7 +266,9 @@ def render_risk_analysis_tab(
 
         wrong = wrong_risk_level_rows(results)
         if wrong:
-            st.markdown(f"**Samples with wrong risk_level ({len(wrong)} / {len(results)})**")
+            st.markdown(
+                f"**Samples with wrong risk_level ({len(wrong)} / {len(results)})**"
+            )
             wrong_df = pd.DataFrame(wrong)
             st.dataframe(wrong_df, use_container_width=True)
         else:
@@ -323,7 +352,9 @@ def render_sample_explorer_tab(
             with ic2:
                 st.image(str(swir_path), caption="SWIR", use_container_width=True)
         else:
-            st.warning("Images not found. Run generate_samples.py to create local data.")
+            st.warning(
+                "Images not found. Run generate_samples.py to create local data."
+            )
 
     with pred_col:
         for run_id in selected_run_ids:
@@ -342,8 +373,18 @@ def render_sample_explorer_tab(
                 gt_val = gt.get(field, "?")
                 pred_val = pred.get(field, "?")
                 match = "✓" if gt_val == pred_val else "✗"
-                comparison_rows.append({"field": field, "ground truth": str(gt_val), "predicted": str(pred_val), "match": match})
-            st.dataframe(pd.DataFrame(comparison_rows).set_index("field"), use_container_width=True)
+                comparison_rows.append(
+                    {
+                        "field": field,
+                        "ground truth": str(gt_val),
+                        "predicted": str(pred_val),
+                        "match": match,
+                    }
+                )
+            st.dataframe(
+                pd.DataFrame(comparison_rows).set_index("field"),
+                use_container_width=True,
+            )
             st.caption(f"latency: {float(r['latency_s']):.2f}s")  # type: ignore[arg-type]
             st.divider()
 
@@ -351,6 +392,7 @@ def render_sample_explorer_tab(
 # ---------------------------------------------------------------------------
 # Main app
 # ---------------------------------------------------------------------------
+
 
 def main() -> None:
     st.set_page_config(page_title="Eval Comparison", layout="wide")
@@ -376,18 +418,24 @@ def main() -> None:
     with st.sidebar:
         st.header("Select eval runs")
         if not runs_with_results:
-            st.warning("No runs with results.json found. Re-run evaluate.py to generate structured data.")
+            st.warning(
+                "No runs with results.json found. Re-run evaluate.py to generate structured data."
+            )
         else:
             options = {run_label(rid, loaded[rid][0]): rid for rid in runs_with_results}
             selected_labels = st.multiselect(
                 "Runs (newest first)",
                 list(options.keys()),
-                default=list(options.keys())[:2] if len(options) >= 2 else list(options.keys()),
+                default=list(options.keys())[:2]
+                if len(options) >= 2
+                else list(options.keys()),
             )
             selected_run_ids = [options[lbl] for lbl in selected_labels]
 
         if runs_report_only:
-            with st.expander(f"Report-only runs ({len(runs_report_only)}, no results.json)"):
+            with st.expander(
+                f"Report-only runs ({len(runs_report_only)}, no results.json)"
+            ):
                 for rid in runs_report_only:
                     st.write(rid)
 

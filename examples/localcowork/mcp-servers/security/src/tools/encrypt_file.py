@@ -58,7 +58,9 @@ class EncryptFile(MCPTool[Params, Result]):
         if not source.exists():
             raise MCPError(ErrorCodes.FILE_NOT_FOUND, f"File not found: {params.path}")
         if not source.is_file():
-            raise MCPError(ErrorCodes.INVALID_PARAMS, f"Path is not a file: {params.path}")
+            raise MCPError(
+                ErrorCodes.INVALID_PARAMS, f"Path is not a file: {params.path}"
+            )
 
         # Determine output path
         output_path = _resolve_output_path(params.path, params.output_path)
@@ -71,7 +73,9 @@ class EncryptFile(MCPTool[Params, Result]):
         try:
             plaintext = source.read_bytes()
         except (OSError, PermissionError) as e:
-            raise MCPError(ErrorCodes.INTERNAL_ERROR, f"Failed to read file: {e}") from e
+            raise MCPError(
+                ErrorCodes.INTERNAL_ERROR, f"Failed to read file: {e}"
+            ) from e
 
         ciphertext = fernet.encrypt(plaintext)
 
@@ -81,14 +85,18 @@ class EncryptFile(MCPTool[Params, Result]):
             output.parent.mkdir(parents=True, exist_ok=True)
             output.write_bytes(ciphertext)
         except (OSError, PermissionError) as e:
-            raise MCPError(ErrorCodes.INTERNAL_ERROR, f"Failed to write encrypted file: {e}") from e
+            raise MCPError(
+                ErrorCodes.INTERNAL_ERROR, f"Failed to write encrypted file: {e}"
+            ) from e
 
         # Write key file alongside encrypted file
         key_path = Path(output_path + ".key")
         try:
             key_path.write_bytes(key)
         except (OSError, PermissionError) as e:
-            raise MCPError(ErrorCodes.INTERNAL_ERROR, f"Failed to write key file: {e}") from e
+            raise MCPError(
+                ErrorCodes.INTERNAL_ERROR, f"Failed to write key file: {e}"
+            ) from e
 
         return MCPResult(
             success=True,

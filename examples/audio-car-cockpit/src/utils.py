@@ -17,7 +17,9 @@ def argparse_setup(description: str, logger: logging.Logger) -> Args:
 
     args = Args()
 
-    parser = argparse.ArgumentParser(description=description, formatter_class=argparse.ArgumentDefaultsHelpFormatter)
+    parser = argparse.ArgumentParser(
+        description=description, formatter_class=argparse.ArgumentDefaultsHelpFormatter
+    )
     parser.add_argument(
         "--debug",
         action="store_true",
@@ -38,7 +40,11 @@ def argparse_setup(description: str, logger: logging.Logger) -> Args:
     logger.setLevel(log_level)
     ch = logging.StreamHandler()
     ch.setLevel(log_level)
-    ch.setFormatter(logging.Formatter("{asctime} {levelname} {name:>14}│ {message}", datefmt="%H:%M:%S", style="{"))
+    ch.setFormatter(
+        logging.Formatter(
+            "{asctime} {levelname} {name:>14}│ {message}", datefmt="%H:%M:%S", style="{"
+        )
+    )
     logger.addHandler(ch)
 
     # Add colors if stdout is not piped

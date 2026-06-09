@@ -106,7 +106,7 @@ def main() -> None:
         repo_type="dataset",
         local_dir=str(output_dir),
     )
-    print(f"  Download complete.")
+    print("  Download complete.")
 
     images_dir = output_dir / "images"
     if not images_dir.is_dir():
@@ -126,15 +126,15 @@ def main() -> None:
 
         rows: list[dict[str, object]] = []
         for row in ds[split_name]:
-            rgb_name  = Path(str(row["rgb_path"])).name
+            rgb_name = Path(str(row["rgb_path"])).name
             swir_name = Path(str(row["swir_path"])).name
-            output    = str(row["output"])
+            output = str(row["output"])
             rows.append(make_vlm_row(rgb_name, swir_name, output))
 
         write_jsonl(rows, output_dir / f"wildfire_{split_name}.jsonl")
 
     print(f"\nDone. Set image_root to: {images_dir}")
-    print(f"Training config: uv run leap-finetune configs/wildfire_finetune.yaml")
+    print("Training config: uv run leap-finetune configs/wildfire_finetune.yaml")
 
 
 def _run_on_modal(args: argparse.Namespace) -> None:
@@ -163,8 +163,10 @@ def _run_on_modal(args: argparse.Namespace) -> None:
         cmd = [
             sys.executable,
             "/app/prepare_wildfire.py",
-            "--dataset", dataset,
-            "--output", output,
+            "--dataset",
+            dataset,
+            "--output",
+            output,
         ]
         env = {**os.environ, "PYTHONPATH": "/app"}
         subprocess.run(cmd, check=True, env=env)
@@ -177,7 +179,7 @@ def _run_on_modal(args: argparse.Namespace) -> None:
 
     print(f"\nData ready in Modal volume '{MODAL_VOLUME_NAME}' at {MODAL_OUTPUT_DIR}.")
     print(f"Set image_root to: {MODAL_OUTPUT_DIR}/images/")
-    print(f"Next step: uv run leap-finetune configs/wildfire_finetune_modal.yaml")
+    print("Next step: uv run leap-finetune configs/wildfire_finetune_modal.yaml")
 
 
 if __name__ == "__main__":

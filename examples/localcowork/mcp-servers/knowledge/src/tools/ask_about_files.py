@@ -17,7 +17,9 @@ import sys
 from pydantic import BaseModel, Field
 
 # ─── Shared base import ──────────────────────────────────────────────────────
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "..", "_shared", "py"))
+sys.path.insert(
+    0, os.path.join(os.path.dirname(__file__), "..", "..", "..", "_shared", "py")
+)
 
 from mcp_base import MCPError, MCPResult, MCPTool, ErrorCodes  # noqa: E402
 
@@ -83,10 +85,13 @@ class AskAboutFiles(MCPTool[Params, Result]):
             else:
                 answer = _build_answer_stub(params.question, sources)
 
-            return MCPResult(success=True, data=Result(
-                answer=answer,
-                sources=sources,
-            ))
+            return MCPResult(
+                success=True,
+                data=Result(
+                    answer=answer,
+                    sources=sources,
+                ),
+            )
         except Exception as e:
             raise MCPError(
                 ErrorCodes.INTERNAL_ERROR, f"ask_about_files failed: {e}"
@@ -96,9 +101,7 @@ class AskAboutFiles(MCPTool[Params, Result]):
 # ─── Helpers ──────────────────────────────────────────────────────────────────
 
 
-def _retrieve_sources(
-    query_emb: list[float], top_k: int
-) -> list[Source]:
+def _retrieve_sources(query_emb: list[float], top_k: int) -> list[Source]:
     """Return top-k chunks ranked by cosine similarity."""
     db = get_db()
     rows = db.execute(
@@ -115,11 +118,13 @@ def _retrieve_sources(
             continue
         chunk_emb = deserialize_embedding(row["embedding"])
         score = cosine_similarity(query_emb, chunk_emb)
-        scored.append(Source(
-            path=row["path"],
-            chunk_text=row["content"],
-            score=round(score, 6),
-        ))
+        scored.append(
+            Source(
+                path=row["path"],
+                chunk_text=row["content"],
+                score=round(score, 6),
+            )
+        )
 
     scored.sort(key=lambda s: s.score, reverse=True)
     return scored[:top_k]

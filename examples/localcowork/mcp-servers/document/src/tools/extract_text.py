@@ -51,7 +51,9 @@ class ExtractText(MCPTool[Params, Result]):
         try:
             if ext == ".pdf":
                 text, pages = _extract_pdf(params.path)
-                return MCPResult(success=True, data=Result(text=text, format="pdf", pages=pages))
+                return MCPResult(
+                    success=True, data=Result(text=text, format="pdf", pages=pages)
+                )
 
             if ext in (".docx",):
                 text = _extract_docx(params.path)
@@ -59,7 +61,9 @@ class ExtractText(MCPTool[Params, Result]):
 
             if ext in (".txt", ".md", ".csv", ".tsv", ".log"):
                 text = Path(params.path).read_text(encoding="utf-8")
-                return MCPResult(success=True, data=Result(text=text, format=ext.lstrip(".")))
+                return MCPResult(
+                    success=True, data=Result(text=text, format=ext.lstrip("."))
+                )
 
             if ext in (".html", ".htm"):
                 text = _extract_html(params.path)
@@ -72,7 +76,9 @@ class ExtractText(MCPTool[Params, Result]):
         except MCPError:
             raise
         except Exception as e:
-            raise MCPError(ErrorCodes.INTERNAL_ERROR, f"Failed to extract text: {e}") from e
+            raise MCPError(
+                ErrorCodes.INTERNAL_ERROR, f"Failed to extract text: {e}"
+            ) from e
 
 
 def _extract_pdf(file_path: str) -> tuple[str, int]:

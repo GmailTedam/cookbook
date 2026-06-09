@@ -10,6 +10,7 @@ Tasks 1-6: read-only (no cleanup needed)
 Tasks 7-10: the agent must write and run a Python script; verifiers execute
             the script and check its output programmatically.
 """
+
 from __future__ import annotations
 
 import re
@@ -22,7 +23,7 @@ from typing import Callable
 @dataclass
 class Task:
     id: int
-    difficulty: str          # "easy" | "medium" | "hard"
+    difficulty: str  # "easy" | "medium" | "hard"
     name: str
     prompt: str
     verifier: Callable[[str, Path], bool]
@@ -37,6 +38,7 @@ def _run(cmd: str, cwd: Path) -> str:
 
 
 # ── Verifiers for hard tasks ──────────────────────────────────────────────────
+
 
 def _verify_api_surface(stdout: str, cwd: Path) -> bool:
     """Task 7: api_surface.py must exist and print ≥ 20 llama_ function names."""
@@ -129,11 +131,9 @@ TASKS: list[Task] = [
             "How many public API functions are declared in include/llama.h?"
             " Count lines that contain LLAMA_API and give me the number."
         ),
-        verifier=lambda stdout, cwd: (
-            (lambda nums, gt: gt in nums)(
-                re.findall(r"\b\d+\b", stdout),
-                _run("grep -c 'LLAMA_API' include/llama.h", cwd),
-            )
+        verifier=lambda stdout, cwd: (lambda nums, gt: gt in nums)(
+            re.findall(r"\b\d+\b", stdout),
+            _run("grep -c 'LLAMA_API' include/llama.h", cwd),
         ),
     ),
     Task(

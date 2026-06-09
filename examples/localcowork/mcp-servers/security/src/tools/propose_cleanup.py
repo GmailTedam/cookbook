@@ -59,7 +59,9 @@ FINDING_DESCRIPTION: dict[str, str] = {
 class Params(BaseModel):
     """Parameters for security.propose_cleanup."""
 
-    findings: list[Finding] = Field(description="Security findings to generate proposals for")
+    findings: list[Finding] = Field(
+        description="Security findings to generate proposals for"
+    )
 
 
 class Result(BaseModel):

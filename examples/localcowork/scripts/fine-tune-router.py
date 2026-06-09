@@ -31,7 +31,6 @@ import json
 import logging
 import os
 import sys
-from pathlib import Path
 from typing import Any
 
 import torch
@@ -40,7 +39,6 @@ from transformers import (
     AutoModelForCausalLM,
     AutoTokenizer,
     EarlyStoppingCallback,
-    TrainingArguments,
 )
 from trl import SFTConfig, SFTTrainer
 
@@ -65,7 +63,9 @@ MAX_SEQ_LENGTH = 2048
 
 def parse_args() -> argparse.Namespace:
     """Parse command-line arguments."""
-    parser = argparse.ArgumentParser(description="Fine-tune LFM2.5-1.2B-Instruct for LocalCowork")
+    parser = argparse.ArgumentParser(
+        description="Fine-tune LFM2.5-1.2B-Instruct for LocalCowork"
+    )
     parser.add_argument(
         "--base-model",
         type=str,
@@ -84,17 +84,31 @@ def parse_args() -> argparse.Namespace:
         required=True,
         help="Directory to save fine-tuned model checkpoints",
     )
-    parser.add_argument("--epochs", type=int, default=5, help="Number of training epochs")
-    parser.add_argument("--batch-size", type=int, default=16, help="Per-device batch size")
+    parser.add_argument(
+        "--epochs", type=int, default=5, help="Number of training epochs"
+    )
+    parser.add_argument(
+        "--batch-size", type=int, default=16, help="Per-device batch size"
+    )
     parser.add_argument("--lr", type=float, default=2e-5, help="Learning rate")
     parser.add_argument("--warmup-ratio", type=float, default=0.1, help="Warmup ratio")
     parser.add_argument("--weight-decay", type=float, default=0.01, help="Weight decay")
-    parser.add_argument("--max-seq-length", type=int, default=MAX_SEQ_LENGTH, help="Max sequence length")
+    parser.add_argument(
+        "--max-seq-length", type=int, default=MAX_SEQ_LENGTH, help="Max sequence length"
+    )
     parser.add_argument("--seed", type=int, default=42, help="Random seed")
-    parser.add_argument("--resume-from", type=str, default=None, help="Resume from checkpoint directory")
-    parser.add_argument("--eval-steps", type=int, default=50, help="Evaluate every N steps")
-    parser.add_argument("--save-steps", type=int, default=50, help="Save checkpoint every N steps")
-    parser.add_argument("--early-stopping-patience", type=int, default=3, help="Early stopping patience")
+    parser.add_argument(
+        "--resume-from", type=str, default=None, help="Resume from checkpoint directory"
+    )
+    parser.add_argument(
+        "--eval-steps", type=int, default=50, help="Evaluate every N steps"
+    )
+    parser.add_argument(
+        "--save-steps", type=int, default=50, help="Save checkpoint every N steps"
+    )
+    parser.add_argument(
+        "--early-stopping-patience", type=int, default=3, help="Early stopping patience"
+    )
     return parser.parse_args()
 
 
@@ -142,7 +156,9 @@ def format_to_chatml(example: dict[str, Any], tokenizer: Any) -> dict[str, str]:
 def verify_gpu() -> None:
     """Verify CUDA is available and log GPU info."""
     if not torch.cuda.is_available():
-        logger.error("CUDA not available! Check nvidia-smi and NVreg_NvLinkDisable=1 fix.")
+        logger.error(
+            "CUDA not available! Check nvidia-smi and NVreg_NvLinkDisable=1 fix."
+        )
         sys.exit(1)
 
     device_name = torch.cuda.get_device_name(0)
@@ -165,7 +181,9 @@ def main() -> None:
     logger.info("Base model: %s", args.base_model)
     logger.info("Data dir: %s", args.data_dir)
     logger.info("Output dir: %s", args.output_dir)
-    logger.info("Epochs: %d, Batch size: %d, LR: %s", args.epochs, args.batch_size, args.lr)
+    logger.info(
+        "Epochs: %d, Batch size: %d, LR: %s", args.epochs, args.batch_size, args.lr
+    )
 
     # Verify GPU
     verify_gpu()
@@ -233,25 +251,21 @@ def main() -> None:
     # Training arguments
     training_args = SFTConfig(
         output_dir=args.output_dir,
-
         # Epochs & batch size
         num_train_epochs=args.epochs,
         per_device_train_batch_size=args.batch_size,
         per_device_eval_batch_size=args.batch_size,
         gradient_accumulation_steps=1,
-
         # Learning rate schedule
         learning_rate=args.lr,
         lr_scheduler_type="cosine",
         warmup_ratio=args.warmup_ratio,
         weight_decay=args.weight_decay,
-
         # Precision & optimization (H100-optimized)
         bf16=torch.cuda.is_bf16_supported(),
         fp16=not torch.cuda.is_bf16_supported(),
         optim="adamw_torch_fused",
         max_grad_norm=1.0,
-
         # Evaluation & saving
         eval_strategy="steps",
         eval_steps=args.eval_steps,
@@ -261,21 +275,17 @@ def main() -> None:
         load_best_model_at_end=True,
         metric_for_best_model="eval_loss",
         greater_is_better=False,
-
         # Logging
         logging_steps=10,
         logging_first_step=True,
         report_to="none",
-
         # Data
         dataloader_num_workers=4,
         remove_unused_columns=True,
-
         # SFT-specific
         max_seq_length=args.max_seq_length,
         packing=True,
         dataset_text_field="text",
-
         # Reproducibility
         seed=args.seed,
         data_seed=args.seed,
@@ -338,9 +348,13 @@ def main() -> None:
 
     logger.info("Training complete! Model saved to %s", best_dir)
     logger.info("Next steps:")
-    logger.info("  1. Convert to GGUF: python llama.cpp/convert_hf_to_gguf.py %s", best_dir)
+    logger.info(
+        "  1. Convert to GGUF: python llama.cpp/convert_hf_to_gguf.py %s", best_dir
+    )
     logger.info("  2. Quantize: llama-quantize <F16.gguf> <Q8_0.gguf> Q8_0")
-    logger.info("  3. Benchmark: npx tsx benchmark-lfm.ts --endpoint <new-model-endpoint>")
+    logger.info(
+        "  3. Benchmark: npx tsx benchmark-lfm.ts --endpoint <new-model-endpoint>"
+    )
 
 
 if __name__ == "__main__":

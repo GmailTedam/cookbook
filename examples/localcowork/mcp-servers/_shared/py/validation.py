@@ -67,7 +67,9 @@ def is_absolute_path(p: str) -> bool:
 def assert_absolute_path(p: str, param_name: str) -> None:
     """Assert a path is absolute, raise ValueError if not."""
     if not is_absolute_path(p):
-        raise ValueError(f'Parameter "{param_name}" must be an absolute path. Got: "{p}"')
+        raise ValueError(
+            f'Parameter "{param_name}" must be an absolute path. Got: "{p}"'
+        )
 
 
 # ─── File Type Helpers ───────────────────────────────────────────────────────
@@ -99,9 +101,7 @@ PII_PATTERNS: dict[str, re.Pattern[str]] = {
     "ssn": re.compile(r"\b\d{3}-\d{2}-\d{4}\b"),
     "credit_card": re.compile(r"\b(?:\d[ -]*?){13,19}\b"),
     "email": re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b"),
-    "phone": re.compile(
-        r"\b(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}\b"
-    ),
+    "phone": re.compile(r"\b(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}\b"),
 }
 
 SECRET_PATTERNS: dict[str, re.Pattern[str]] = {

@@ -28,12 +28,12 @@ EVAL_FIELDS: list[str] = [
 _RESPONSE_SCHEMA: dict[str, object] = {
     "type": "object",
     "properties": {
-        "risk_level":             {"type": "string", "enum": ["low", "medium", "high"]},
+        "risk_level": {"type": "string", "enum": ["low", "medium", "high"]},
         "dry_vegetation_present": {"type": "boolean"},
-        "urban_interface":        {"type": "boolean"},
-        "steep_terrain":          {"type": "boolean"},
-        "water_body_present":     {"type": "boolean"},
-        "image_quality_limited":  {"type": "boolean"},
+        "urban_interface": {"type": "boolean"},
+        "steep_terrain": {"type": "boolean"},
+        "water_body_present": {"type": "boolean"},
+        "image_quality_limited": {"type": "boolean"},
     },
     "required": EVAL_FIELDS,
 }
@@ -47,6 +47,7 @@ USER_TEXT = (
 # ---------------------------------------------------------------------------
 # Backend protocol
 # ---------------------------------------------------------------------------
+
 
 class PredictFn(Protocol):
     def __call__(self, rgb_bytes: bytes, swir_bytes: bytes) -> dict[str, object]: ...
@@ -86,7 +87,7 @@ def transformers_backend(model_path: str) -> PredictFn:
     prompt = f"{SYSTEM_PROMPT.strip()}\n\n{USER_TEXT}"
 
     def predict(rgb_bytes: bytes, swir_bytes: bytes) -> dict[str, object]:
-        rgb_image  = Image.open(io.BytesIO(rgb_bytes)).convert("RGB")
+        rgb_image = Image.open(io.BytesIO(rgb_bytes)).convert("RGB")
         swir_image = Image.open(io.BytesIO(swir_bytes)).convert("RGB")
 
         messages = [
@@ -131,7 +132,10 @@ def llama_backend(model: str, port: int = 8080) -> PredictFn:
 
     def predict(rgb_bytes: bytes, swir_bytes: bytes) -> dict[str, object]:
         def _data_url(image_bytes: bytes) -> str:
-            return "data:image/png;base64," + base64.standard_b64encode(image_bytes).decode()
+            return (
+                "data:image/png;base64,"
+                + base64.standard_b64encode(image_bytes).decode()
+            )
 
         response = client.chat.completions.create(
             model=model,
@@ -145,8 +149,14 @@ def llama_backend(model: str, port: int = 8080) -> PredictFn:
                 {
                     "role": "user",
                     "content": [
-                        {"type": "image_url", "image_url": {"url": _data_url(rgb_bytes)}},
-                        {"type": "image_url", "image_url": {"url": _data_url(swir_bytes)}},
+                        {
+                            "type": "image_url",
+                            "image_url": {"url": _data_url(rgb_bytes)},
+                        },
+                        {
+                            "type": "image_url",
+                            "image_url": {"url": _data_url(swir_bytes)},
+                        },
                         {"type": "text", "text": USER_TEXT},
                     ],
                 },
@@ -161,6 +171,7 @@ def llama_backend(model: str, port: int = 8080) -> PredictFn:
 # ---------------------------------------------------------------------------
 # llama-server lifecycle (mirrors invoice-parser pattern)
 # ---------------------------------------------------------------------------
+
 
 def start_llama_server(
     model: str,
@@ -211,6 +222,7 @@ def stop_server(process: subprocess.Popen[bytes]) -> None:
 # Per-sample result
 # ---------------------------------------------------------------------------
 
+
 @dataclass
 class SampleResult:
     id: str
@@ -250,10 +262,7 @@ def evaluate_sample(
 
     latency_s = perf_counter() - t0
     fields_present = all(f in prediction for f in EVAL_FIELDS)
-    field_matches = {
-        f: prediction.get(f) == ground_truth.get(f)
-        for f in EVAL_FIELDS
-    }
+    field_matches = {f: prediction.get(f) == ground_truth.get(f) for f in EVAL_FIELDS}
     return SampleResult(
         id=location_id,
         valid_json=valid_json,
@@ -269,15 +278,24 @@ def evaluate_sample(
 # Aggregate metrics
 # ---------------------------------------------------------------------------
 
+
 @dataclass
 class EvalSummary:
     results: list[SampleResult]
 
     def valid_json_accuracy(self) -> float:
-        return sum(r.valid_json for r in self.results) / len(self.results) if self.results else 0.0
+        return (
+            sum(r.valid_json for r in self.results) / len(self.results)
+            if self.results
+            else 0.0
+        )
 
     def fields_present_accuracy(self) -> float:
-        return sum(r.fields_present for r in self.results) / len(self.results) if self.results else 0.0
+        return (
+            sum(r.fields_present for r in self.results) / len(self.results)
+            if self.results
+            else 0.0
+        )
 
     def field_accuracy(self, field: str) -> float:
         matches = [r.field_matches[field] for r in self.results if r.fields_present]
@@ -293,12 +311,17 @@ class EvalSummary:
         return sum(all_matches) / len(all_matches) if all_matches else 0.0
 
     def avg_latency_s(self) -> float:
-        return sum(r.latency_s for r in self.results) / len(self.results) if self.results else 0.0
+        return (
+            sum(r.latency_s for r in self.results) / len(self.results)
+            if self.results
+            else 0.0
+        )
 
 
 # ---------------------------------------------------------------------------
 # Report rendering
 # ---------------------------------------------------------------------------
+
 
 def _tick(value: bool) -> str:
     return "✓" if value else "✗"
@@ -375,6 +398,7 @@ def model_name(backend: str, llama_model: str, quant: str = "") -> str:
 # Structured result persistence
 # ---------------------------------------------------------------------------
 
+
 def save_results(
     eval_dir: Path,
     summary: EvalSummary,
@@ -392,9 +416,7 @@ def save_results(
         "model": model,
         "split": split,
     }
-    (eval_dir / "meta.json").write_text(
-        json.dumps(meta, indent=2), encoding="utf-8"
-    )
+    (eval_dir / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
 
     records = [
         {

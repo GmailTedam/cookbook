@@ -15,7 +15,9 @@ def tool() -> FindDuplicates:
     return FindDuplicates()
 
 
-async def test_find_duplicates_by_hash(tool: FindDuplicates, duplicate_dir: Path) -> None:
+async def test_find_duplicates_by_hash(
+    tool: FindDuplicates, duplicate_dir: Path
+) -> None:
     """Should find files with identical content via hash comparison."""
     params = tool.get_params_model()(path=str(duplicate_dir), method="hash")
     result = await tool.execute(params)
@@ -30,7 +32,9 @@ async def test_find_duplicates_by_hash(tool: FindDuplicates, duplicate_dir: Path
     assert has_dup
 
 
-async def test_find_duplicates_by_name(tool: FindDuplicates, duplicate_dir: Path) -> None:
+async def test_find_duplicates_by_name(
+    tool: FindDuplicates, duplicate_dir: Path
+) -> None:
     """Should find files with the same filename in different directories."""
     params = tool.get_params_model()(path=str(duplicate_dir), method="name")
     result = await tool.execute(params)
@@ -40,14 +44,14 @@ async def test_find_duplicates_by_name(tool: FindDuplicates, duplicate_dir: Path
 
     # file1.txt exists in root and subdir
     name_groups = result.data.groups
-    file1_group = [
-        g for g in name_groups if any("file1.txt" in fi.path for fi in g)
-    ]
+    file1_group = [g for g in name_groups if any("file1.txt" in fi.path for fi in g)]
     assert len(file1_group) >= 1
     assert len(file1_group[0]) >= 2
 
 
-async def test_find_duplicates_by_content(tool: FindDuplicates, duplicate_dir: Path) -> None:
+async def test_find_duplicates_by_content(
+    tool: FindDuplicates, duplicate_dir: Path
+) -> None:
     """Should find files with identical content via content comparison."""
     params = tool.get_params_model()(path=str(duplicate_dir), method="content")
     result = await tool.execute(params)
@@ -74,7 +78,9 @@ async def test_no_duplicates(tool: FindDuplicates, tmp_dir: Path) -> None:
     assert len(result.data.groups) == 0
 
 
-async def test_default_method_is_hash(tool: FindDuplicates, duplicate_dir: Path) -> None:
+async def test_default_method_is_hash(
+    tool: FindDuplicates, duplicate_dir: Path
+) -> None:
     """Should default to hash method when not specified."""
     params = tool.get_params_model()(path=str(duplicate_dir))
     result = await tool.execute(params)

@@ -13,7 +13,9 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent.parent / "_shared" / "py"))
+sys.path.insert(
+    0, str(Path(__file__).resolve().parent.parent.parent.parent / "_shared" / "py")
+)
 
 from pydantic import BaseModel, Field  # noqa: E402
 

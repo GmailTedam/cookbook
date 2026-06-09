@@ -1,9 +1,6 @@
-import time
-
 import torch
 import torchaudio
-from pathlib import Path
-from liquid_audio import LFM2AudioModel, LFM2AudioProcessor, ChatState, LFMModality
+from liquid_audio import ChatState, LFMModality
 
 from .modal_infra import (
     get_docker_image,
@@ -12,15 +9,13 @@ from .modal_infra import (
     get_secrets,
     get_volume,
 )
-from .audio_file_manager import AudioFileManager
-from .audio_recorder import AudioRecorder
-from .audio_player import AudioPlayer
 from .model_loader import ModelLoader
 
 app = get_modal_app("voice-chat-example")
 image = get_docker_image()
 sessions_volume = get_volume("voice-chat-example-volume")
 model_volume = get_volume("models")
+
 
 @app.function(
     image=image,
@@ -37,7 +32,7 @@ model_volume = get_volume("models")
 def get_model_response(session_id: str) -> str:
     """
     Run the LFM2-Audio-1.5B model to generate a voice response for the given session ID.
-    
+
     Args:
         session_id: Unique session identifier for organizing files
 
@@ -66,7 +61,9 @@ def get_model_response(session_id: str) -> str:
     text_out: list[torch.Tensor] = []
     audio_out: list[torch.Tensor] = []
     modality_out: list[LFMModality] = []
-    for t in model.generate_interleaved(**chat, max_new_tokens=512, audio_temperature=1.0, audio_top_k=4):
+    for t in model.generate_interleaved(
+        **chat, max_new_tokens=512, audio_temperature=1.0, audio_top_k=4
+    ):
         if t.numel() == 1:
             print(processor.text.decode(t), end="", flush=True)
             text_out.append(t)
@@ -80,10 +77,10 @@ def get_model_response(session_id: str) -> str:
     mimi_codes = torch.stack(audio_out[:-1], 1).unsqueeze(0)
     with torch.no_grad():
         waveform = processor.mimi.decode(mimi_codes)[0]
-    
+
     # Save the generated audio file
     answer_path = f"/sessions/{session_id}/answer1.wav"
     torchaudio.save(answer_path, waveform.cpu(), 24_000)
-    
+
     # Return the path to the generated audio file (remove /sessions prefix)
     return answer_path.replace("/sessions", "")

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import os
 from pathlib import Path
 
 import pytest
@@ -39,7 +38,9 @@ async def test_extract_from_pdf(tool: ExtractTextFromPdf, sample_pdf: str) -> No
     assert result.data.pages[0].page == 1
 
 
-async def test_extract_specific_pages(tool: ExtractTextFromPdf, sample_pdf: str) -> None:
+async def test_extract_specific_pages(
+    tool: ExtractTextFromPdf, sample_pdf: str
+) -> None:
     """Should handle page selection."""
     result = await tool.execute(tool.get_params_model()(path=sample_pdf, pages=[1]))
 

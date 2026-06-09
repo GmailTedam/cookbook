@@ -79,13 +79,19 @@ def run_training(
             "Run scripts/preprocess_ohf_voice.py before training."
         )
 
-    train_data = LFM2DataLoader(dataset_path=str(dataset_path), context_length=context_length)
+    train_data = LFM2DataLoader(
+        dataset_path=str(dataset_path), context_length=context_length
+    )
 
     val_data: LFM2DataLoader | None = None
     if val_split_ratio > 0:
-        splits = train_data.dataset.train_test_split(test_size=val_split_ratio, seed=seed)
+        splits = train_data.dataset.train_test_split(
+            test_size=val_split_ratio, seed=seed
+        )
         train_data.dataset = splits["train"]
-        val_data = LFM2DataLoader(dataset_path=str(dataset_path), context_length=context_length)
+        val_data = LFM2DataLoader(
+            dataset_path=str(dataset_path), context_length=context_length
+        )
         val_data.dataset = splits["test"]
 
     # W&B / Accelerate tracker integration lives in liquid-audio-staging's
@@ -123,7 +129,9 @@ def run_on_modal(args: argparse.Namespace) -> None:
     )
 
     data_vol = modal.Volume.from_name(args.modal_volume)
-    output_vol = modal.Volume.from_name(args.modal_output_volume, create_if_missing=True)
+    output_vol = modal.Volume.from_name(
+        args.modal_output_volume, create_if_missing=True
+    )
     secrets = [
         modal.Secret.from_name("huggingface-secret"),
         modal.Secret.from_dict({"HF_TOKEN": os.environ["HF_TOKEN"]}),
@@ -184,10 +192,14 @@ def parse_args() -> argparse.Namespace:
         default=0.05,
         help="Fraction of the preprocessed train split held out for in-loop validation.",
     )
-    parser.add_argument("--seed", type=int, default=42, help="Random seed for the in-loop val split.")
+    parser.add_argument(
+        "--seed", type=int, default=42, help="Random seed for the in-loop val split."
+    )
 
     # Modal arguments
-    parser.add_argument("--modal", action="store_true", help="Run training on Modal with a GPU.")
+    parser.add_argument(
+        "--modal", action="store_true", help="Run training on Modal with a GPU."
+    )
     parser.add_argument("--modal-gpu", default="A100-80GB", help="GPU type on Modal.")
     parser.add_argument(
         "--modal-volume",

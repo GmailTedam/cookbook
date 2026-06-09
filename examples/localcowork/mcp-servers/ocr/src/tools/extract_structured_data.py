@@ -10,7 +10,6 @@ Engine priority (ADR-004):
 
 from __future__ import annotations
 
-import json
 import re
 from typing import Any
 
@@ -23,7 +22,9 @@ class Params(BaseModel):
     """Parameters for extract_structured_data."""
 
     text: str = Field(description="OCR text to extract from")
-    extraction_schema: dict[str, Any] = Field(description="JSON Schema defining expected fields")
+    extraction_schema: dict[str, Any] = Field(
+        description="JSON Schema defining expected fields"
+    )
 
 
 class Result(BaseModel):
@@ -67,7 +68,9 @@ class ExtractStructuredData(MCPTool[Params, Result]):
                 pass  # Model not available, fall through
 
             # 2. Fall back to rule-based regex extraction
-            data, confidence = _extract_fields_regex(params.text, params.extraction_schema)
+            data, confidence = _extract_fields_regex(
+                params.text, params.extraction_schema
+            )
             return MCPResult(
                 success=True,
                 data=Result(data=data, confidence=confidence, engine="regex"),
@@ -139,7 +142,9 @@ def _extract_fields_regex(
         field_type = field_def.get("type", "string")
         description = field_def.get("description", field_name)
 
-        extracted, conf = _extract_single_field(text, field_name, field_type, description)
+        extracted, conf = _extract_single_field(
+            text, field_name, field_type, description
+        )
         data[field_name] = extracted
         confidence[field_name] = conf
 

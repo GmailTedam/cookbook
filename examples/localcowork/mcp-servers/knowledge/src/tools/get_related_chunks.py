@@ -15,7 +15,9 @@ import sys
 from pydantic import BaseModel, Field
 
 # ─── Shared base import ──────────────────────────────────────────────────────
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "..", "_shared", "py"))
+sys.path.insert(
+    0, os.path.join(os.path.dirname(__file__), "..", "..", "..", "_shared", "py")
+)
 
 from mcp_base import MCPError, MCPResult, MCPTool, ErrorCodes  # noqa: E402
 

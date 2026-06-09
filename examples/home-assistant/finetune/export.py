@@ -40,7 +40,8 @@ def find_best_epoch_checkpoint(lora_path: Path) -> Path:
         return lora_path
 
     candidates = [
-        d for d in sorted(lora_path.iterdir())
+        d
+        for d in sorted(lora_path.iterdir())
         if d.is_dir()
         and (d / "adapter_config.json").exists()
         and (d / "trainer_state.json").exists()
@@ -68,14 +69,32 @@ def find_best_epoch_checkpoint(lora_path: Path) -> Path:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Merge LoRA adapter into base model.")
-    parser.add_argument("--lora-path", required=True, type=Path, help="Path to the LoRA adapter directory.")
-    parser.add_argument("--output-path", required=True, type=Path, help="Path to save the merged model.")
-    parser.add_argument("--push-to-hub", action="store_true", help="Convert merged model to GGUF and push to HuggingFace.")
-    parser.add_argument("--quant-type", type=str, default="q8_0", help="GGUF quantization type (default: q8_0).")
+    parser.add_argument(
+        "--lora-path",
+        required=True,
+        type=Path,
+        help="Path to the LoRA adapter directory.",
+    )
+    parser.add_argument(
+        "--output-path", required=True, type=Path, help="Path to save the merged model."
+    )
+    parser.add_argument(
+        "--push-to-hub",
+        action="store_true",
+        help="Convert merged model to GGUF and push to HuggingFace.",
+    )
+    parser.add_argument(
+        "--quant-type",
+        type=str,
+        default="q8_0",
+        help="GGUF quantization type (default: q8_0).",
+    )
     return parser.parse_args()
 
 
-def push_to_hub(output_path: Path, quant_type: str, lora_path: Path | None = None) -> None:
+def push_to_hub(
+    output_path: Path, quant_type: str, lora_path: Path | None = None
+) -> None:
     # Step 1: derive model name from config.json or adapter_config.json
     config_path = output_path / "config.json"
     with open(config_path) as f:
@@ -88,7 +107,9 @@ def push_to_hub(output_path: Path, quant_type: str, lora_path: Path | None = Non
                 adapter_config = json.load(f)
             name_or_path = adapter_config.get("base_model_name_or_path")
     if not name_or_path:
-        raise ValueError("Could not determine model name from config.json or adapter_config.json")
+        raise ValueError(
+            "Could not determine model name from config.json or adapter_config.json"
+        )
     model_name = name_or_path.split("/")[-1]
 
     # Step 2: convert to GGUF
@@ -97,7 +118,15 @@ def push_to_hub(output_path: Path, quant_type: str, lora_path: Path | None = Non
     convert_script = Path(__file__).parent / "convert_hf_to_gguf.py"
     print(f"Converting merged model to GGUF ({quant_type})...")
     subprocess.run(
-        ["python", str(convert_script), str(output_path), "--outtype", quant_type, "--outfile", str(gguf_path)],
+        [
+            "python",
+            str(convert_script),
+            str(output_path),
+            "--outtype",
+            quant_type,
+            "--outfile",
+            str(gguf_path),
+        ],
         check=True,
     )
     print(f"GGUF saved to {gguf_path}")
@@ -121,7 +150,7 @@ def push_to_hub(output_path: Path, quant_type: str, lora_path: Path | None = Non
 
     print("\nPush complete.")
     print(f"  HF repo: https://huggingface.co/{repo_id}")
-    print(f"\nUse these flags in your benchmark command:")
+    print("\nUse these flags in your benchmark command:")
     print(f"  --hf-repo {repo_id} --hf-file {gguf_filename}")
 
 

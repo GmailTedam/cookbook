@@ -8,7 +8,6 @@ Uses pypdf to fill in form fields.
 from __future__ import annotations
 
 import os
-from pathlib import Path
 from typing import Any
 
 from pydantic import BaseModel, Field
@@ -88,4 +87,6 @@ class FillPdfForm(MCPTool[Params, Result]):
         except MCPError:
             raise
         except Exception as e:
-            raise MCPError(ErrorCodes.INTERNAL_ERROR, f"Failed to fill PDF form: {e}") from e
+            raise MCPError(
+                ErrorCodes.INTERNAL_ERROR, f"Failed to fill PDF form: {e}"
+            ) from e

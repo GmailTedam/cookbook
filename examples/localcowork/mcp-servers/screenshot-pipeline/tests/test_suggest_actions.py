@@ -16,27 +16,35 @@ def tool() -> SuggestActions:
 
 async def test_email_suggests_draft_email(tool: SuggestActions) -> None:
     """Should suggest 'Draft reply email' when text contains email addresses."""
-    params = tool.get_params_model()(text="Please contact alice@example.com for details.")
+    params = tool.get_params_model()(
+        text="Please contact alice@example.com for details."
+    )
     result = await tool.execute(params)
 
     assert result.success is True
     assert result.data is not None
     actions = [s.action for s in result.data.suggestions]
     assert "Draft reply email" in actions
-    email_suggestion = next(s for s in result.data.suggestions if s.action == "Draft reply email")
+    email_suggestion = next(
+        s for s in result.data.suggestions if s.action == "Draft reply email"
+    )
     assert "email.draft_email" in email_suggestion.tool_chain
 
 
 async def test_file_path_suggests_open_file(tool: SuggestActions) -> None:
     """Should suggest 'Open file' when text contains file paths."""
-    params = tool.get_params_model()(text="See the report at /Users/shared/reports/q4.pdf")
+    params = tool.get_params_model()(
+        text="See the report at /Users/shared/reports/q4.pdf"
+    )
     result = await tool.execute(params)
 
     assert result.success is True
     assert result.data is not None
     actions = [s.action for s in result.data.suggestions]
     assert "Open file" in actions
-    file_suggestion = next(s for s in result.data.suggestions if s.action == "Open file")
+    file_suggestion = next(
+        s for s in result.data.suggestions if s.action == "Open file"
+    )
     assert "system.open_file_with" in file_suggestion.tool_chain
 
 
@@ -57,20 +65,26 @@ async def test_date_time_suggests_create_event(tool: SuggestActions) -> None:
 
 async def test_todo_suggests_create_task(tool: SuggestActions) -> None:
     """Should suggest 'Create task' when text contains TODO patterns."""
-    params = tool.get_params_model()(text="TODO: Update the project timeline before Friday")
+    params = tool.get_params_model()(
+        text="TODO: Update the project timeline before Friday"
+    )
     result = await tool.execute(params)
 
     assert result.success is True
     assert result.data is not None
     actions = [s.action for s in result.data.suggestions]
     assert "Create task" in actions
-    task_suggestion = next(s for s in result.data.suggestions if s.action == "Create task")
+    task_suggestion = next(
+        s for s in result.data.suggestions if s.action == "Create task"
+    )
     assert "task.create_task" in task_suggestion.tool_chain
 
 
 async def test_url_suggests_open_application(tool: SuggestActions) -> None:
     """Should suggest 'Open URL' when text contains URLs."""
-    params = tool.get_params_model()(text="Check the docs at https://docs.example.com/api")
+    params = tool.get_params_model()(
+        text="Check the docs at https://docs.example.com/api"
+    )
     result = await tool.execute(params)
 
     assert result.success is True
@@ -83,11 +97,7 @@ async def test_url_suggests_open_application(tool: SuggestActions) -> None:
 
 async def test_table_data_suggests_write_csv(tool: SuggestActions) -> None:
     """Should suggest 'Extract to spreadsheet' when text contains tabular data."""
-    table_text = (
-        "Name|Age|Department\n"
-        "Alice|32|Engineering\n"
-        "Bob|28|Marketing\n"
-    )
+    table_text = "Name|Age|Department\nAlice|32|Engineering\nBob|28|Marketing\n"
     params = tool.get_params_model()(text=table_text)
     result = await tool.execute(params)
 
@@ -121,7 +131,9 @@ async def test_whitespace_only_returns_no_suggestions(tool: SuggestActions) -> N
     assert len(result.data.suggestions) == 0
 
 
-async def test_multiple_patterns_return_multiple_suggestions(tool: SuggestActions) -> None:
+async def test_multiple_patterns_return_multiple_suggestions(
+    tool: SuggestActions,
+) -> None:
     """Should return multiple suggestions when text matches multiple patterns."""
     multi_text = (
         "Contact alice@example.com\n"

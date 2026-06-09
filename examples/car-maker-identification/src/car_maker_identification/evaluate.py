@@ -25,7 +25,6 @@ from .modal_infra import (
     get_volume,
 )
 from .report import EvalReport  # , save_predictions_to_disk
-from .output_types import CarIdentificationOutputType
 from .batching import create_batches
 
 app = get_modal_app("car-maker-identification")
@@ -36,7 +35,7 @@ models_volume = get_volume("models")
 
 @app.function(
     image=image,
-    gpu="L40S", # Need more power? Use `gpu="H100"`
+    gpu="L40S",  # Need more power? Use `gpu="H100"`
     volumes={
         "/datasets": datasets_volume,
         "/models": models_volume,
@@ -44,7 +43,7 @@ models_volume = get_volume("models")
     secrets=get_secrets(),
     timeout=1 * 60 * 60,
     retries=get_retries(max_retries=1),
-    max_inputs=1, # Ensure we get a fresh container on retry
+    max_inputs=1,  # Ensure we get a fresh container on retry
 )
 def evaluate(
     config: EvaluationConfig,
@@ -76,43 +75,58 @@ def evaluate(
         cache_dir="/datasets",
     )
 
-    model, processor = load_model_and_processor(model_id=config.model, cache_dir="/models")
+    model, processor = load_model_and_processor(
+        model_id=config.model, cache_dir="/models"
+    )
 
     # Prepare evaluation report
     eval_report = EvalReport()
 
     # Create batches
     batches = create_batches(dataset, config)
-    print(f"Processing {len(dataset)} samples in {len(batches)} batches of size {config.batch_size}")
-    
+    print(
+        f"Processing {len(dataset)} samples in {len(batches)} batches of size {config.batch_size}"
+    )
+
     # Process batches
     accurate_predictions: int = 0
     for batch_images, batch_labels in tqdm(batches, desc="Processing batches"):
-        
         if config.structured_generation:
             # Use structured generation with batching
             if len(batch_images) == 1:
                 # Single image case
                 model_outputs = get_structured_model_output(
-                    model, processor, config.system_prompt, config.user_prompt, batch_images[0]
+                    model,
+                    processor,
+                    config.system_prompt,
+                    config.user_prompt,
+                    batch_images[0],
                 )
                 model_outputs = [model_outputs] if model_outputs is not None else [None]
             else:
                 # Batch case
                 model_outputs = get_structured_model_output(
-                    model, processor, config.system_prompt, config.user_prompt, batch_images
+                    model,
+                    processor,
+                    config.system_prompt,
+                    config.user_prompt,
+                    batch_images,
                 )
-            
+
             # Process results
             if model_outputs is not None:
-                for image, label, model_output in zip(batch_images, batch_labels, model_outputs):
+                for image, label, model_output in zip(
+                    batch_images, batch_labels, model_outputs
+                ):
                     if model_output is not None:
                         pred_class = model_output.pred_class
                         accurate_predictions += 1 if pred_class == label else 0
                         eval_report.add_record(image, label, pred_class)
             else:
-                print(f"Skipping batch of {len(batch_images)} samples due to failed batch processing")
-        
+                print(
+                    f"Skipping batch of {len(batch_images)} samples due to failed batch processing"
+                )
+
         else:
             # Process individually for non-structured generation
             for image, label in zip(batch_images, batch_labels):
@@ -129,7 +143,7 @@ def evaluate(
                         ],
                     },
                 ]
-                
+
                 pred_class: str = get_model_output(model, processor, conversation)
                 accurate_predictions += 1 if pred_class == label else 0
                 eval_report.add_record(image, label, pred_class)
@@ -144,17 +158,19 @@ def evaluate(
     with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tmp_file:
         # Create confusion matrix plot
         eval_report.print_confusion_matrix()
-        plt.savefig(tmp_file.name, dpi=150, bbox_inches='tight')
+        plt.savefig(tmp_file.name, dpi=150, bbox_inches="tight")
         plt.close()
-        
+
         # Log confusion matrix as image artifact
         wandb.log({"confusion_matrix": wandb.Image(tmp_file.name)})
 
     end_time = time.time()
     total_time = end_time - start_time
     wandb.log({"total_execution_time_seconds": total_time})
-    
-    print(f"⏱️ Total execution time: {total_time:.2f} seconds ({total_time/60:.1f} minutes)")
+
+    print(
+        f"⏱️ Total execution time: {total_time:.2f} seconds ({total_time / 60:.1f} minutes)"
+    )
     print("✅ Evaluation completed successfully")
 
     # Finish wandb run

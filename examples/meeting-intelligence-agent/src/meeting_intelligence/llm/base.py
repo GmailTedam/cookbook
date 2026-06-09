@@ -4,8 +4,8 @@ from typing import Protocol
 
 @dataclass
 class LLMResponse:
-    stop_reason: str      # "end_turn" | "tool_use"
-    content: list[dict]   # mix of text blocks and tool_use blocks
+    stop_reason: str  # "end_turn" | "tool_use"
+    content: list[dict]  # mix of text blocks and tool_use blocks
     input_tokens: int
     output_tokens: int
 

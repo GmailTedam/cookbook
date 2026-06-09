@@ -17,9 +17,9 @@ DB_PATH = Path(__file__).parent.parent / "wildfire.db"
 DB_IMAGES_DIR = Path(__file__).parent.parent / "db_images"
 
 _RISK_COLOR: dict[str, list[int]] = {
-    "low":    [0, 180, 0, 200],
+    "low": [0, 180, 0, 200],
     "medium": [255, 165, 0, 200],
-    "high":   [220, 0, 0, 200],
+    "high": [220, 0, 0, 200],
 }
 _DEFAULT_COLOR = [128, 128, 128, 200]
 
@@ -78,7 +78,10 @@ def main() -> None:
         model_filter = st.multiselect("Model", all_models, default=all_models)
 
         from datetime import date
-        dates = sorted(str(r["created_at"])[:10] for r in all_rows if r.get("created_at"))
+
+        dates = sorted(
+            str(r["created_at"])[:10] for r in all_rows if r.get("created_at")
+        )
         min_date = date.fromisoformat(dates[0]) if dates else date(2020, 1, 1)
         max_date = date.fromisoformat(dates[-1]) if dates else date.today()
         date_range = st.date_input(
@@ -121,21 +124,25 @@ def main() -> None:
 
         data_url = _to_data_url(str(r.get("rgb_path") or ""))
         if data_url:
-            bitmap_data.append({
-                "image": data_url,
-                "bounds": _tile_bounds(lon, lat, size_km),
-                "row_id": r["id"],
-            })
+            bitmap_data.append(
+                {
+                    "image": data_url,
+                    "bounds": _tile_bounds(lon, lat, size_km),
+                    "row_id": r["id"],
+                }
+            )
 
-        scatter_data.append({
-            "lon": lon,
-            "lat": lat,
-            "color": color,
-            "risk": risk,
-            "row_id": r["id"],
-            "timestamp": str(r.get("timestamp", "")),
-            "model": str(r.get("model", "")),
-        })
+        scatter_data.append(
+            {
+                "lon": lon,
+                "lat": lat,
+                "color": color,
+                "risk": risk,
+                "row_id": r["id"],
+                "timestamp": str(r.get("timestamp", "")),
+                "model": str(r.get("model", "")),
+            }
+        )
 
     bitmap_layer = pdk.Layer(
         "BitmapLayer",
@@ -189,9 +196,19 @@ def main() -> None:
             st.write("No SWIR image.")
 
     display_fields = [
-        "id", "lon", "lat", "timestamp", "risk_level",
-        "dry_vegetation_present", "urban_interface", "steep_terrain",
-        "water_body_present", "image_quality_limited", "model", "source", "created_at",
+        "id",
+        "lon",
+        "lat",
+        "timestamp",
+        "risk_level",
+        "dry_vegetation_present",
+        "urban_interface",
+        "steep_terrain",
+        "water_body_present",
+        "image_quality_limited",
+        "model",
+        "source",
+        "created_at",
     ]
     st.json({k: detail_row.get(k) for k in display_fields})
 

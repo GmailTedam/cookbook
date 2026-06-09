@@ -118,7 +118,10 @@ def watch_loop(
         try:
             sat_lon, sat_lat = get_current_position()
         except requests.ConnectionError:
-            print("[position] Cannot connect to SimSat. Is `docker compose up` running?", flush=True)
+            print(
+                "[position] Cannot connect to SimSat. Is `docker compose up` running?",
+                flush=True,
+            )
             time.sleep(args.interval)
             continue
         except Exception as exc:
@@ -150,13 +153,19 @@ def watch_loop(
                 time.sleep(args.interval)
                 continue
 
-        print(f"[{timestamp[:19]}] {loc.id}  lon={lon:.4f}  lat={lat:.4f}  fetching ...", flush=True)
+        print(
+            f"[{timestamp[:19]}] {loc.id}  lon={lon:.4f}  lat={lat:.4f}  fetching ...",
+            flush=True,
+        )
 
         try:
             rgb_bytes = _fetch_current_image(["red", "green", "blue"], args.size_km)
             swir_bytes = _fetch_current_image(["swir16", "nir08", "red"], args.size_km)
         except requests.HTTPError as exc:
-            print(f"  SimSat {exc.response.status_code}: no coverage, skipping", flush=True)
+            print(
+                f"  SimSat {exc.response.status_code}: no coverage, skipping",
+                flush=True,
+            )
             time.sleep(args.interval)
             continue
         except (requests.ConnectionError, requests.Timeout):
@@ -165,16 +174,24 @@ def watch_loop(
             continue
 
         if not rgb_bytes or not swir_bytes:
-            print("  Empty image returned by SimSat (no coverage), skipping", flush=True)
+            print(
+                "  Empty image returned by SimSat (no coverage), skipping", flush=True
+            )
             time.sleep(args.interval)
             continue
 
         prediction = predict(rgb_bytes, swir_bytes)
         row_id = insert_prediction(
-            conn, lon, lat, timestamp, args.size_km,
+            conn,
+            lon,
+            lat,
+            timestamp,
+            args.size_km,
             source="live",
-            rgb_path=None, swir_path=None,
-            prediction=prediction, model=mname,
+            rgb_path=None,
+            swir_path=None,
+            prediction=prediction,
+            model=mname,
             region_id=loc.id,
         )
         rgb_path, swir_path = _save_images(row_id, rgb_bytes, swir_bytes)

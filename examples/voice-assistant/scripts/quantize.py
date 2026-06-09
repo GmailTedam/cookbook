@@ -42,7 +42,9 @@ load_dotenv()
 
 UPSTREAM_GGUF_REPO = "LiquidAI/LFM2.5-Audio-1.5B-GGUF"
 UPSTREAM_MODEL_STEM = "LFM2.5-Audio-1.5B"
-UPSTREAM_BASE_REPO = "LiquidAI/LFM2.5-Audio-1.5B"  # safetensors repo with configs we overlay
+UPSTREAM_BASE_REPO = (
+    "LiquidAI/LFM2.5-Audio-1.5B"  # safetensors repo with configs we overlay
+)
 
 # llama.cpp PR where LFM2.5-Audio multimodal support lives. Once the PR
 # merges to main, this can be retargeted to a stable tag.
@@ -94,7 +96,15 @@ def setup_llama_cpp() -> Path:
         print("Building llama-quantize ...", flush=True)
         run(["cmake", "-B", "build"], cwd=LLAMA_CPP_DIR)
         run(
-            ["cmake", "--build", "build", "--config", "Release", "-t", "llama-quantize"],
+            [
+                "cmake",
+                "--build",
+                "build",
+                "--config",
+                "Release",
+                "-t",
+                "llama-quantize",
+            ],
             cwd=LLAMA_CPP_DIR,
         )
     return LLAMA_CPP_DIR / "convert_hf_to_gguf.py"
@@ -261,10 +271,14 @@ def make_model_card(target_stem: str, quant: str) -> str:
     return MODEL_CARD.format(target_stem=target_stem, quant=quant)
 
 
-def push_to_hub(target_dir: Path, target_repo: str, target_stem: str, quant: str, private: bool) -> None:
+def push_to_hub(
+    target_dir: Path, target_repo: str, target_stem: str, quant: str, private: bool
+) -> None:
     api = HfApi()
     print(f"Creating repo: {target_repo} ...", flush=True)
-    api.create_repo(repo_id=target_repo, repo_type="model", private=private, exist_ok=True)
+    api.create_repo(
+        repo_id=target_repo, repo_type="model", private=private, exist_ok=True
+    )
     print(f"Uploading folder {target_dir} (GGUFs + runner zips only) ...", flush=True)
     # Defensive enumeration: even though we control which files land under
     # target_dir, allow_patterns guarantees we never accidentally republish
@@ -315,7 +329,14 @@ def overlay_checkpoint_on_base(
     base_dir = Path(
         snapshot_download(
             repo_id=base_repo,
-            allow_patterns=["*.json", "*.txt", "*.jinja", "tokenizer*", "*.model", "*.py"],
+            allow_patterns=[
+                "*.json",
+                "*.txt",
+                "*.jinja",
+                "tokenizer*",
+                "*.model",
+                "*.py",
+            ],
         )
     )
     merged = output_dir / "_staging" / "merged"
@@ -415,7 +436,9 @@ def main() -> None:
     lm_out = args.output_dir / f"{target_stem}-{args.quant}.gguf"
     quantize_lm(lm_f16, lm_out, args.quant)
 
-    vocoder, tokenizer = copy_unchanged_artifacts(args.output_dir, target_stem, args.quant)
+    vocoder, tokenizer = copy_unchanged_artifacts(
+        args.output_dir, target_stem, args.quant
+    )
     runners = download_upstream_runners(args.output_dir)
 
     print()
@@ -430,7 +453,9 @@ def main() -> None:
         print("\n[--skip-push] Not uploading.")
         return
 
-    push_to_hub(args.output_dir, args.target_repo, target_stem, args.quant, args.private)
+    push_to_hub(
+        args.output_dir, args.target_repo, target_stem, args.quant, args.private
+    )
 
 
 if __name__ == "__main__":

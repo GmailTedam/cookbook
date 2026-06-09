@@ -109,9 +109,7 @@ def load_grpo_dataset(filepath: str) -> Dataset:
             system_msg = next(
                 (m["content"] for m in messages if m["role"] == "system"), ""
             )
-            user_msg = next(
-                (m["content"] for m in messages if m["role"] == "user"), ""
-            )
+            user_msg = next((m["content"] for m in messages if m["role"] == "user"), "")
             expected_tool = data.get("metadata", {}).get("expectedTool", "")
 
             # Format as a single prompt string
@@ -180,16 +178,24 @@ def parse_args() -> argparse.Namespace:
         help="Directory to save GRPO-tuned model",
     )
     parser.add_argument("--epochs", type=int, default=2, help="Number of GRPO epochs")
-    parser.add_argument("--batch-size", type=int, default=8, help="Per-device batch size")
-    parser.add_argument("--lr", type=float, default=5e-7, help="Learning rate (very low for RL)")
+    parser.add_argument(
+        "--batch-size", type=int, default=8, help="Per-device batch size"
+    )
+    parser.add_argument(
+        "--lr", type=float, default=5e-7, help="Learning rate (very low for RL)"
+    )
     parser.add_argument(
         "--num-generations",
         type=int,
         default=4,
         help="Number of completions per prompt for GRPO",
     )
-    parser.add_argument("--kl-coeff", type=float, default=0.05, help="KL divergence coefficient")
-    parser.add_argument("--max-new-tokens", type=int, default=256, help="Max tokens per generation")
+    parser.add_argument(
+        "--kl-coeff", type=float, default=0.05, help="KL divergence coefficient"
+    )
+    parser.add_argument(
+        "--max-new-tokens", type=int, default=256, help="Max tokens per generation"
+    )
     parser.add_argument("--seed", type=int, default=42, help="Random seed")
     return parser.parse_args()
 

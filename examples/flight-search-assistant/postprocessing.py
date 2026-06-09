@@ -147,7 +147,7 @@ def execute_tool_calls(
                         f"  ✓ Found {function_response.get('total_flights_found', 0)} flights\n"
                     )
                 else:
-                    print(f"  ✓ Function executed successfully\n")
+                    print("  ✓ Function executed successfully\n")
 
             new_messages.append(
                 {

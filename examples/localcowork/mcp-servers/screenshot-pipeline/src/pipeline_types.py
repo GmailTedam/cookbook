@@ -50,7 +50,9 @@ class CaptureAndExtractResult(BaseModel):
 class UIElement(BaseModel):
     """A single UI element detected in a screenshot."""
 
-    type: str = Field(description="Element type (button, text_field, label, link, icon, checkbox)")
+    type: str = Field(
+        description="Element type (button, text_field, label, link, icon, checkbox)"
+    )
     text: str = Field(description="Visible text content of the element")
     bounds: BoundingBox = Field(description="Bounding box of the element on screen")
     confidence: float = Field(
@@ -75,7 +77,9 @@ class ActionSuggestion(BaseModel):
     action: str = Field(description="Short action label (e.g., 'Draft reply email')")
     description: str = Field(description="Human-readable explanation of the suggestion")
     confidence: float = Field(
-        ge=0.0, le=1.0, description="Confidence that this action is relevant (0.0 to 1.0)"
+        ge=0.0,
+        le=1.0,
+        description="Confidence that this action is relevant (0.0 to 1.0)",
     )
     tool_chain: list[str] = Field(
         min_length=1, description="Sequence of MCP tool names to execute this action"

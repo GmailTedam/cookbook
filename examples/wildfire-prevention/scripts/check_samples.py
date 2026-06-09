@@ -23,7 +23,8 @@ def resolve_run_dir(run_arg: str | None) -> Path:
             sys.exit(1)
         return run_dir
     runs = sorted(
-        p for p in DATA_DIR.iterdir()
+        p
+        for p in DATA_DIR.iterdir()
         if p.is_dir() and len(p.name) == 15 and p.name[8] == "_"
     )
     if not runs:
@@ -36,7 +37,7 @@ def check_split(split_dir: Path) -> list[str]:
     """Check all tiles in a split directory. Returns a list of error strings."""
     loc_dirs = sorted(p for p in split_dir.iterdir() if p.is_dir())
     if not loc_dirs:
-        print(f"  (no locations found)")
+        print("  (no locations found)")
         return []
 
     rows: list[tuple[str, str, str, str]] = []
@@ -46,7 +47,9 @@ def check_split(split_dir: Path) -> list[str]:
 
     for loc_dir in loc_dirs:
         loc_id = loc_dir.name
-        expected = LOCATIONS_BY_ID[loc_id].expected_risk if loc_id in LOCATIONS_BY_ID else "?"
+        expected = (
+            LOCATIONS_BY_ID[loc_id].expected_risk if loc_id in LOCATIONS_BY_ID else "?"
+        )
         tile_dirs = sorted(p for p in loc_dir.iterdir() if p.is_dir())
 
         for tile_dir in tile_dirs:
@@ -56,7 +59,9 @@ def check_split(split_dir: Path) -> list[str]:
             swir_path = tile_dir / "swir.png"
             annotation_path = tile_dir / "annotation.json"
 
-            missing = [p.name for p in (rgb_path, swir_path, annotation_path) if not p.exists()]
+            missing = [
+                p.name for p in (rgb_path, swir_path, annotation_path) if not p.exists()
+            ]
             if missing:
                 errors.append(f"{tile_key}: missing {', '.join(missing)}")
                 rows.append((tile_key, expected, "—", "—"))

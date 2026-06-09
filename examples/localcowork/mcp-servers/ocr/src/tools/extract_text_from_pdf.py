@@ -8,7 +8,6 @@ Converts PDF pages to images, then runs OCR on each page.
 from __future__ import annotations
 
 import os
-import tempfile
 
 from pydantic import BaseModel, Field
 
@@ -27,7 +26,9 @@ class Params(BaseModel):
     """Parameters for extract_text_from_pdf."""
 
     path: str = Field(description="Path to PDF file")
-    pages: list[int] | None = Field(default=None, description="Specific pages to OCR (default: all)")
+    pages: list[int] | None = Field(
+        default=None, description="Specific pages to OCR (default: all)"
+    )
 
 
 class Result(BaseModel):

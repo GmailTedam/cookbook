@@ -94,8 +94,7 @@ def sample_dir(tmp_path: Path) -> Path:
     sub = tmp_path / "sub"
     sub.mkdir()
     (sub / "deep.txt").write_text(
-        "This file lives in a subdirectory.\n\n"
-        "It tests recursive indexing behaviour."
+        "This file lives in a subdirectory.\n\nIt tests recursive indexing behaviour."
     )
     return tmp_path
 

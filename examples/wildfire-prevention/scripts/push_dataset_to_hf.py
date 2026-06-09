@@ -49,28 +49,30 @@ def main() -> None:
     rows: list[dict[str, str]] = []
     for ann_path in sorted(run_dir.glob("*/*/s*_t*/annotation.json")):
         tile_dir = ann_path.parent
-        split = tile_dir.parent.parent.name       # train or test
-        location = tile_dir.parent.name           # e.g. attica_greece
-        tile = tile_dir.name                      # e.g. s00_t01
+        split = tile_dir.parent.parent.name  # train or test
+        location = tile_dir.parent.name  # e.g. attica_greece
+        tile = tile_dir.name  # e.g. s00_t01
 
         ann = json.loads(ann_path.read_text())
         si = int(ann["spatial_index"])
         ti = int(ann["temporal_index"])
         tile_key = f"{location}_s{si:02d}_t{ti:02d}"
 
-        rgb_name  = f"{tile_key}_rgb.png"
+        rgb_name = f"{tile_key}_rgb.png"
         swir_name = f"{tile_key}_swir.png"
-        shutil.copy2(tile_dir / "rgb.png",  images_dir / rgb_name)
+        shutil.copy2(tile_dir / "rgb.png", images_dir / rgb_name)
         shutil.copy2(tile_dir / "swir.png", images_dir / swir_name)
 
-        rows.append({
-            "region":    location,
-            "timestamp": str(ann["timestamp"]),
-            "split":     split,
-            "rgb_path":  f"images/{rgb_name}",
-            "swir_path": f"images/{swir_name}",
-            "output":    json.dumps({k: ann[k] for k in output_fields}),
-        })
+        rows.append(
+            {
+                "region": location,
+                "timestamp": str(ann["timestamp"]),
+                "split": split,
+                "rgb_path": f"images/{rgb_name}",
+                "swir_path": f"images/{swir_name}",
+                "output": json.dumps({k: ann[k] for k in output_fields}),
+            }
+        )
 
     if not rows:
         raise RuntimeError(f"No annotation.json files found under {run_dir}")
@@ -78,25 +80,31 @@ def main() -> None:
     from datasets import Dataset, DatasetDict, Features, Value
     from huggingface_hub import HfApi
 
-    features = Features({
-        "region":    Value("string"),
-        "timestamp": Value("string"),
-        "split":     Value("string"),
-        "rgb_path":  Value("string"),
-        "swir_path": Value("string"),
-        "output":    Value("string"),
-    })
+    features = Features(
+        {
+            "region": Value("string"),
+            "timestamp": Value("string"),
+            "split": Value("string"),
+            "rgb_path": Value("string"),
+            "swir_path": Value("string"),
+            "output": Value("string"),
+        }
+    )
 
     train_rows = [r for r in rows if r["split"] == "train"]
-    test_rows  = [r for r in rows if r["split"] == "test"]
-    ds_dict: dict[str, Dataset] = {"train": Dataset.from_list(train_rows, features=features)}
+    test_rows = [r for r in rows if r["split"] == "test"]
+    ds_dict: dict[str, Dataset] = {
+        "train": Dataset.from_list(train_rows, features=features)
+    }
     if test_rows:
         ds_dict["test"] = Dataset.from_list(test_rows, features=features)
 
     api = HfApi()
     api.create_repo(repo_id=args.hf_dataset, repo_type="dataset", exist_ok=True)
 
-    print(f"Pushing parquet to {args.hf_dataset} (train: {len(train_rows)}, test: {len(test_rows)}) ...")
+    print(
+        f"Pushing parquet to {args.hf_dataset} (train: {len(train_rows)}, test: {len(test_rows)}) ..."
+    )
     DatasetDict(ds_dict).push_to_hub(args.hf_dataset)
 
     print(f"Uploading {len(rows) * 2} images ...")

@@ -60,18 +60,22 @@ def load_local_samples(dataset_dir: Path, split: str) -> list[SampleData]:
             rgb_path = tile_dir / "rgb.png"
             swir_path = tile_dir / "swir.png"
             annotation_path = tile_dir / "annotation.json"
-            if not (rgb_path.exists() and swir_path.exists() and annotation_path.exists()):
+            if not (
+                rgb_path.exists() and swir_path.exists() and annotation_path.exists()
+            ):
                 print(f"[{sample_id}] SKIP: missing files")
                 continue
             ground_truth: dict[str, object] = json.loads(
                 annotation_path.read_text(encoding="utf-8")
             )
-            samples.append((
-                sample_id,
-                rgb_path.read_bytes(),
-                swir_path.read_bytes(),
-                ground_truth,
-            ))
+            samples.append(
+                (
+                    sample_id,
+                    rgb_path.read_bytes(),
+                    swir_path.read_bytes(),
+                    ground_truth,
+                )
+            )
     return samples
 
 
@@ -82,19 +86,23 @@ def load_hf_samples(snapshot_dir: Path, split: str) -> list[SampleData]:
     ds = load_dataset(str(snapshot_dir), split=split)
     samples: list[SampleData] = []
     for row in ds:
-        region    = str(row["region"])
-        rgb_path  = snapshot_dir / str(row["rgb_path"])
+        region = str(row["region"])
+        rgb_path = snapshot_dir / str(row["rgb_path"])
         swir_path = snapshot_dir / str(row["swir_path"])
         # derive tile key from filename: e.g. attica_greece_s00_t00_rgb.png → s00_t00
-        tile_key  = Path(str(row["rgb_path"])).stem.removesuffix("_rgb")[len(region) + 1:]
+        tile_key = Path(str(row["rgb_path"])).stem.removesuffix("_rgb")[
+            len(region) + 1 :
+        ]
         sample_id = f"{region}/{tile_key}"
         ground_truth: dict[str, object] = json.loads(str(row["output"]))
-        samples.append((
-            sample_id,
-            rgb_path.read_bytes(),
-            swir_path.read_bytes(),
-            ground_truth,
-        ))
+        samples.append(
+            (
+                sample_id,
+                rgb_path.read_bytes(),
+                swir_path.read_bytes(),
+                ground_truth,
+            )
+        )
     return samples
 
 
@@ -171,12 +179,16 @@ def main() -> None:
         sys.exit(1)
 
     if args.backend == "local" and not shutil.which("llama-server"):
-        print("llama-server not found on PATH. Install llama.cpp and ensure llama-server is available.")
+        print(
+            "llama-server not found on PATH. Install llama.cpp and ensure llama-server is available."
+        )
         sys.exit(1)
 
     if args.hf_dataset:
         print(f"Downloading dataset from Hugging Face: {args.hf_dataset} ...")
-        snapshot_dir = Path(snapshot_download(repo_id=args.hf_dataset, repo_type="dataset"))
+        snapshot_dir = Path(
+            snapshot_download(repo_id=args.hf_dataset, repo_type="dataset")
+        )
         print(f"Snapshot at {snapshot_dir}")
         samples = load_hf_samples(snapshot_dir, args.split)
         dataset_label = args.hf_dataset
@@ -252,7 +264,9 @@ def main() -> None:
 
     summary = EvalSummary(results=results)
     mname = model_name(args.backend, args.model, args.quant)
-    report = render_report(summary, f"{dataset_label}/{args.split}", args.backend, mname, eval_run_id)
+    report = render_report(
+        summary, f"{dataset_label}/{args.split}", args.backend, mname, eval_run_id
+    )
 
     eval_dir = EVALS_DIR / eval_run_id
     eval_dir.mkdir(parents=True, exist_ok=True)

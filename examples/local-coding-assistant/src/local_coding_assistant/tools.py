@@ -1,4 +1,3 @@
-import os
 import subprocess
 from pathlib import Path
 
@@ -98,7 +97,10 @@ TOOLS: list[dict] = [
             "type": "object",
             "properties": {
                 "path": {"type": "string", "description": "Path to the file to write"},
-                "content": {"type": "string", "description": "Content to write to the file"},
+                "content": {
+                    "type": "string",
+                    "description": "Content to write to the file",
+                },
             },
             "required": ["path", "content"],
         },
@@ -109,7 +111,10 @@ TOOLS: list[dict] = [
         "parameters": {
             "type": "object",
             "properties": {
-                "path": {"type": "string", "description": "Directory path to list (default: current directory)"},
+                "path": {
+                    "type": "string",
+                    "description": "Directory path to list (default: current directory)",
+                },
             },
             "required": [],
         },
@@ -121,7 +126,10 @@ TOOLS: list[dict] = [
             "type": "object",
             "properties": {
                 "command": {"type": "string", "description": "The bash command to run"},
-                "timeout": {"type": "integer", "description": "Timeout in seconds (default: 30)"},
+                "timeout": {
+                    "type": "integer",
+                    "description": "Timeout in seconds (default: 30)",
+                },
             },
             "required": ["command"],
         },

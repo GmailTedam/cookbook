@@ -89,7 +89,9 @@ async def test_convert_unsupported_format(tool: ConvertFormat, tmp_dir: Path) ->
     with pytest.raises(MCPError, match="Unsupported target format"):
         await tool.execute(
             tool.get_params_model()(
-                path=str(src), target_format="xlsx", output_path=str(tmp_dir / "out.xlsx")
+                path=str(src),
+                target_format="xlsx",
+                output_path=str(tmp_dir / "out.xlsx"),
             )
         )
 

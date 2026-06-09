@@ -22,7 +22,9 @@ class Params(BaseModel):
 
     path: str = Field(description="Path to source document")
     target_format: str = Field(description="Target format (txt, md, html, docx)")
-    output_path: str | None = Field(default=None, description="Output path (auto-generated if omitted)")
+    output_path: str | None = Field(
+        default=None, description="Output path (auto-generated if omitted)"
+    )
 
 
 class Result(BaseModel):

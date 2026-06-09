@@ -47,7 +47,7 @@ from typing import TypeAlias
 import requests
 from tqdm import tqdm
 
-from wildfire_prevention.annotator import SYSTEM_PROMPT, USER_TEXT, annotate
+from wildfire_prevention.annotator import annotate
 from wildfire_prevention.locations import LOCATIONS, LOCATIONS_BY_ID, Location
 from wildfire_prevention.simsat import fetch_rgb, fetch_swir
 from wildfire_prevention.tiles import (
@@ -69,7 +69,7 @@ class TileTask:
     loc: Location
     spatial: TileCoord
     timestamp: str
-    split: str          # "train" | "test"
+    split: str  # "train" | "test"
     spatial_idx: int
     temporal_idx: int
 
@@ -82,7 +82,9 @@ class TileTask:
         return f"s{self.spatial_idx:02d}_t{self.temporal_idx:02d}"
 
 
-def _annotate_with_retry(rgb_bytes: bytes, swir_bytes: bytes, model: str) -> dict[str, object]:
+def _annotate_with_retry(
+    rgb_bytes: bytes, swir_bytes: bytes, model: str
+) -> dict[str, object]:
     """Call annotate with exponential backoff on Anthropic 429 rate-limit errors."""
     for attempt, delay in enumerate(_RETRY_DELAYS, start=1):
         try:
@@ -230,27 +232,33 @@ def push_to_hf(
         shutil.copy2(tile_dir / "rgb.png", images_dir / rgb_name)
         shutil.copy2(tile_dir / "swir.png", images_dir / swir_name)
 
-        rows.append({
-            "region":    loc_id,
-            "timestamp": str(ann["timestamp"]),
-            "split":     split,
-            "rgb_path":  f"images/{rgb_name}",
-            "swir_path": f"images/{swir_name}",
-            "output":    json.dumps({k: ann[k] for k in output_fields}),
-        })
+        rows.append(
+            {
+                "region": loc_id,
+                "timestamp": str(ann["timestamp"]),
+                "split": split,
+                "rgb_path": f"images/{rgb_name}",
+                "swir_path": f"images/{swir_name}",
+                "output": json.dumps({k: ann[k] for k in output_fields}),
+            }
+        )
 
-    features = Features({
-        "region":    Value("string"),
-        "timestamp": Value("string"),
-        "split":     Value("string"),
-        "rgb_path":  Value("string"),
-        "swir_path": Value("string"),
-        "output":    Value("string"),
-    })
+    features = Features(
+        {
+            "region": Value("string"),
+            "timestamp": Value("string"),
+            "split": Value("string"),
+            "rgb_path": Value("string"),
+            "swir_path": Value("string"),
+            "output": Value("string"),
+        }
+    )
 
     train_rows = [r for r in rows if r["split"] == "train"]
-    test_rows  = [r for r in rows if r["split"] == "test"]
-    ds_dict: dict[str, Dataset] = {"train": Dataset.from_list(train_rows, features=features)}
+    test_rows = [r for r in rows if r["split"] == "test"]
+    ds_dict: dict[str, Dataset] = {
+        "train": Dataset.from_list(train_rows, features=features)
+    }
     if test_rows:
         ds_dict["test"] = Dataset.from_list(test_rows, features=features)
 
@@ -403,7 +411,9 @@ def main() -> None:
     # Build (task, sample_dir) pairs.
     task_pairs: list[tuple[TileTask, Path]] = []
     for loc in locations:
-        spatial_tiles = spatial_grid(loc.lon, loc.lat, args.n_spatial_tiles, args.size_km)
+        spatial_tiles = spatial_grid(
+            loc.lon, loc.lat, args.n_spatial_tiles, args.size_km
+        )
         for ti, ts in enumerate(timestamps):
             ts_dt = datetime.fromisoformat(ts).replace(tzinfo=timezone.utc)
             split = "test" if (cutoff is not None and ts_dt >= cutoff) else "train"
@@ -423,7 +433,9 @@ def main() -> None:
     annotations: list[AnnotationResult] = []
     with ThreadPoolExecutor(max_workers=args.concurrency) as pool:
         futures = {
-            pool.submit(process_tile, task, sample_dir, args.size_km, args.dry_run, args.model): task
+            pool.submit(
+                process_tile, task, sample_dir, args.size_km, args.dry_run, args.model
+            ): task
             for task, sample_dir in task_pairs
         }
         with tqdm(total=len(task_pairs), desc="tiles", unit="tile") as pbar:
@@ -444,7 +456,9 @@ def main() -> None:
 
     train_count = sum(1 for a in annotations if a["split"] == "train")
     test_count = sum(1 for a in annotations if a["split"] == "test")
-    print(f"\nDone: {len(annotations)} annotations  (train={train_count}  test={test_count})")
+    print(
+        f"\nDone: {len(annotations)} annotations  (train={train_count}  test={test_count})"
+    )
 
     if args.hf_dataset:
         if not annotations:

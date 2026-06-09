@@ -16,7 +16,7 @@ def get_docker_image() -> modal.Image:
         modal.Image.debian_slim(python_version="3.12")
         .apt_install(
             "git",
-        )          
+        )
         .uv_pip_install(
             "trl[vllm]",
             "git+https://github.com/meta-pytorch/OpenEnv.git@bf5e968286e0d49cdc03fd904d48faff4b15a437",

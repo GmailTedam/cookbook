@@ -127,13 +127,15 @@ def extract_action_items_from_text(transcript: str) -> list[ActionItem]:
             deadline = _extract_deadline(task_text)
             priority = _detect_priority(task_text)
             context = _build_context(lines, i)
-            items.append(ActionItem(
-                assignee=assignee,
-                task=task_text,
-                deadline=deadline,
-                context=context,
-                priority=priority,
-            ))
+            items.append(
+                ActionItem(
+                    assignee=assignee,
+                    task=task_text,
+                    deadline=deadline,
+                    context=context,
+                    priority=priority,
+                )
+            )
             continue
 
         # Check for action phrases ("will do", "needs to", etc.)
@@ -142,17 +144,19 @@ def extract_action_items_from_text(transcript: str) -> list[ActionItem]:
             task_text = stripped
             # Remove speaker label prefix from task text
             if speaker_match:
-                task_text = stripped[speaker_match.end():].strip()
+                task_text = stripped[speaker_match.end() :].strip()
             deadline = _extract_deadline(stripped)
             priority = _detect_priority(stripped)
             context = _build_context(lines, i)
-            items.append(ActionItem(
-                assignee=assignee,
-                task=task_text,
-                deadline=deadline,
-                context=context,
-                priority=priority,
-            ))
+            items.append(
+                ActionItem(
+                    assignee=assignee,
+                    task=task_text,
+                    deadline=deadline,
+                    context=context,
+                    priority=priority,
+                )
+            )
 
     return items
 
@@ -202,30 +206,34 @@ def extract_commitments_from_text(
             commitment_text = commitment_match.group(2).strip()
             deadline = _extract_deadline(stripped)
             context = _build_context(lines, i)
-            commitments.append(Commitment(
-                person=current_speaker or "Unknown",
-                commitment=commitment_text,
-                deadline=deadline,
-                context=context,
-            ))
+            commitments.append(
+                Commitment(
+                    person=current_speaker or "Unknown",
+                    commitment=commitment_text,
+                    deadline=deadline,
+                    context=context,
+                )
+            )
 
         # Check for decisions ("We decided...", "Agreed:...")
         decision_match = _DECISION_MARKERS.search(stripped)
         if decision_match:
             decision_text = decision_match.group(1).strip()
             context = _build_context(lines, i)
-            decisions.append(Decision(
-                decision=decision_text,
-                made_by=current_speaker or "Group",
-                context=context,
-            ))
+            decisions.append(
+                Decision(
+                    decision=decision_text,
+                    made_by=current_speaker or "Group",
+                    context=context,
+                )
+            )
 
         # Check for open questions
         if "?" in stripped or _QUESTION_MARKERS.search(stripped):
             # Remove speaker label for cleaner question text
             question_text = stripped
             if speaker_match:
-                question_text = stripped[speaker_match.end():].strip()
+                question_text = stripped[speaker_match.end() :].strip()
             if question_text and question_text not in open_questions:
                 open_questions.append(question_text)
 

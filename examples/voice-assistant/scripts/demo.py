@@ -115,15 +115,19 @@ def _build_app(cfg: DemoConfig) -> Starlette:
 
 def _open_browser_when_ready(url: str, delay: float = 0.6) -> None:
     """Open the browser after a brief delay to let uvicorn finish binding."""
+
     def _go() -> None:
         time.sleep(delay)
         webbrowser.open(url)
+
     threading.Thread(target=_go, daemon=True).start()
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", type=Path, required=True, help="Path to YAML demo config.")
+    parser.add_argument(
+        "--config", type=Path, required=True, help="Path to YAML demo config."
+    )
     parser.add_argument(
         "--no-browser",
         action="store_true",

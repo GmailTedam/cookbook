@@ -21,7 +21,9 @@ class Params(BaseModel):
     """Parameters for create_pdf."""
 
     content: str = Field(description="Markdown content for the PDF")
-    template: str | None = Field(default=None, description="Template name from ~/.localcowork/templates/")
+    template: str | None = Field(
+        default=None, description="Template name from ~/.localcowork/templates/"
+    )
     output_path: str = Field(description="Where to save the PDF")
 
 
@@ -52,7 +54,9 @@ class CreatePdf(MCPTool[Params, Result]):
             html_content = markdown.markdown(params.content)
 
             # Wrap in full HTML with optional template styles
-            template_css = _load_template_css(params.template) if params.template else ""
+            template_css = (
+                _load_template_css(params.template) if params.template else ""
+            )
             full_html = _wrap_html(html_content, template_css)
 
             # Ensure output directory exists
@@ -61,12 +65,16 @@ class CreatePdf(MCPTool[Params, Result]):
             # Try weasyprint first, fall back to text-based placeholder
             pages = _render_pdf(full_html, params.output_path)
 
-            return MCPResult(success=True, data=Result(path=params.output_path, pages=pages))
+            return MCPResult(
+                success=True, data=Result(path=params.output_path, pages=pages)
+            )
 
         except MCPError:
             raise
         except Exception as e:
-            raise MCPError(ErrorCodes.INTERNAL_ERROR, f"Failed to create PDF: {e}") from e
+            raise MCPError(
+                ErrorCodes.INTERNAL_ERROR, f"Failed to create PDF: {e}"
+            ) from e
 
 
 def _data_dir() -> Path:

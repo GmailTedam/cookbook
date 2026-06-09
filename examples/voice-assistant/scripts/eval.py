@@ -99,7 +99,9 @@ def get_audio_bytes(audio_field: Any) -> bytes:
             return bytes(audio_field["bytes"])
         if "array" in audio_field and "sampling_rate" in audio_field:
             buf = io.BytesIO()
-            sf.write(buf, audio_field["array"], audio_field["sampling_rate"], format="WAV")
+            sf.write(
+                buf, audio_field["array"], audio_field["sampling_rate"], format="WAV"
+            )
             return buf.getvalue()
     raise TypeError(f"Unrecognised audio field: {type(audio_field).__name__}")
 
@@ -218,7 +220,9 @@ def render_report(config: EvalConfig, results: list[SampleResult]) -> str:
     lines.append("")
     lines.append("| metric | count | pct |")
     lines.append("|---|---|---|")
-    lines.append(f"| Format compliance (parseable) | {parseable_n}/{n} | {pct(parseable_n)} |")
+    lines.append(
+        f"| Format compliance (parseable) | {parseable_n}/{n} | {pct(parseable_n)} |"
+    )
     lines.append(f"| Function-name accuracy | {fn_match_n}/{n} | {pct(fn_match_n)} |")
     lines.append(f"| Argument accuracy | {args_match_n}/{n} | {pct(args_match_n)} |")
     lines.append("")
@@ -236,7 +240,9 @@ def render_report(config: EvalConfig, results: list[SampleResult]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def write_results(out_dir: Path, config: EvalConfig, results: list[SampleResult]) -> None:
+def write_results(
+    out_dir: Path, config: EvalConfig, results: list[SampleResult]
+) -> None:
     report = render_report(config, results)
     (out_dir / "report.md").write_text(report)
 
@@ -278,7 +284,9 @@ def write_results(out_dir: Path, config: EvalConfig, results: list[SampleResult]
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", type=Path, required=True, help="Path to YAML eval config.")
+    parser.add_argument(
+        "--config", type=Path, required=True, help="Path to YAML eval config."
+    )
     parser.add_argument(
         "--output-dir",
         type=Path,
@@ -330,8 +338,15 @@ def main() -> None:
                     args_match=args_match,
                 )
             )
-            status = "args" if args_match else ("name" if fn_match else ("fmt" if parseable else "no"))
-            print(f"[{i}/{len(samples)}] {status:>4} | gt: {sample.ground_truth[:60]}", flush=True)
+            status = (
+                "args"
+                if args_match
+                else ("name" if fn_match else ("fmt" if parseable else "no"))
+            )
+            print(
+                f"[{i}/{len(samples)}] {status:>4} | gt: {sample.ground_truth[:60]}",
+                flush=True,
+            )
             print(f"               pred: {pred[:60]}", flush=True)
     finally:
         if handle is not None:

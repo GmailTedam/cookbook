@@ -55,7 +55,9 @@ async def test_create_docx_headings(tool: CreateDocx, tmp_dir: Path) -> None:
     from docx import Document
 
     doc = Document(out_path)
-    heading_texts = [p.text for p in doc.paragraphs if p.style.name.startswith("Heading")]
+    heading_texts = [
+        p.text for p in doc.paragraphs if p.style.name.startswith("Heading")
+    ]
     assert "H1" in heading_texts
     assert "H2" in heading_texts
 

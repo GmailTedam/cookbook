@@ -45,7 +45,9 @@ async def test_extract_pipe_table(tool: ExtractTable, tmp_dir: Path) -> None:
     """Should extract table from pipe-delimited text."""
     # Write as a generic text file with pipe-delimited content
     txt_path = tmp_dir / "table.csv"
-    txt_path.write_text("name | score | grade\nAlice | 95 | A\nBob | 82 | B\n", encoding="utf-8")
+    txt_path.write_text(
+        "name | score | grade\nAlice | 95 | A\nBob | 82 | B\n", encoding="utf-8"
+    )
 
     result = await tool.execute(tool.get_params_model()(path=str(txt_path)))
 

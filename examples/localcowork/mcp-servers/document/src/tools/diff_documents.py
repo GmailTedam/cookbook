@@ -30,7 +30,9 @@ class Params(BaseModel):
 
     path_a: str = Field(description="Path to first document")
     path_b: str = Field(description="Path to second document")
-    granularity: str = Field(default="paragraph", description="Diff level: paragraph, sentence, or word")
+    granularity: str = Field(
+        default="paragraph", description="Diff level: paragraph, sentence, or word"
+    )
 
 
 class Result(BaseModel):
@@ -79,7 +81,9 @@ class DiffDocuments(MCPTool[Params, Result]):
             removed = sum(1 for c in changes if c.type == "removed")
             summary = f"{len(changes)} changes: {added} added, {removed} removed"
 
-            return MCPResult(success=True, data=Result(changes=changes, summary=summary))
+            return MCPResult(
+                success=True, data=Result(changes=changes, summary=summary)
+            )
 
         except MCPError:
             raise

@@ -22,7 +22,9 @@ class Params(BaseModel):
     """Parameters for read_spreadsheet."""
 
     path: str = Field(description="Path to spreadsheet")
-    sheet: str | None = Field(default=None, description="Sheet name (for multi-sheet files)")
+    sheet: str | None = Field(
+        default=None, description="Sheet name (for multi-sheet files)"
+    )
 
 
 class Result(BaseModel):
@@ -53,7 +55,9 @@ class ReadSpreadsheet(MCPTool[Params, Result]):
 
         try:
             if ext in (".xlsx", ".xls"):
-                return MCPResult(success=True, data=_read_excel(params.path, params.sheet))
+                return MCPResult(
+                    success=True, data=_read_excel(params.path, params.sheet)
+                )
             if ext == ".csv":
                 return MCPResult(success=True, data=_read_csv(params.path, ","))
             if ext == ".tsv":
@@ -67,7 +71,9 @@ class ReadSpreadsheet(MCPTool[Params, Result]):
         except MCPError:
             raise
         except Exception as e:
-            raise MCPError(ErrorCodes.INTERNAL_ERROR, f"Failed to read spreadsheet: {e}") from e
+            raise MCPError(
+                ErrorCodes.INTERNAL_ERROR, f"Failed to read spreadsheet: {e}"
+            ) from e
 
 
 def _read_excel(file_path: str, sheet_name: str | None) -> Result:
@@ -90,7 +96,9 @@ def _read_excel(file_path: str, sheet_name: str | None) -> Result:
         return Result(headers=[], rows=[], total_rows=0)
 
     # First row is headers
-    headers = [str(h) if h is not None else f"col_{i}" for i, h in enumerate(all_rows[0])]
+    headers = [
+        str(h) if h is not None else f"col_{i}" for i, h in enumerate(all_rows[0])
+    ]
     rows = [dict(zip(headers, row)) for row in all_rows[1:]]
 
     return Result(headers=headers, rows=rows, total_rows=len(rows))

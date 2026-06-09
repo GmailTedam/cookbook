@@ -93,9 +93,7 @@ async def test_output_file_created(
     assert Path(output_path).stat().st_size > 0
 
 
-async def test_empty_transcript_raises(
-    tool: GenerateMinutes, tmp_path: Path
-) -> None:
+async def test_empty_transcript_raises(tool: GenerateMinutes, tmp_path: Path) -> None:
     """Should raise error for empty transcript."""
     from mcp_base import MCPError
 
@@ -140,9 +138,7 @@ async def test_custom_template_name(
     assert result.data.path == output_path
 
 
-async def test_action_items_in_minutes(
-    tool: GenerateMinutes, tmp_path: Path
-) -> None:
+async def test_action_items_in_minutes(tool: GenerateMinutes, tmp_path: Path) -> None:
     """Should include extracted action items in the minutes."""
     transcript = (
         "John: ACTION: Sarah will review the design docs by Monday.\n"

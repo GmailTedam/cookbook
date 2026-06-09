@@ -16,13 +16,13 @@ def get_docker_image() -> modal.Image:
         modal.Image.debian_slim(python_version="3.12")
         .apt_install(
             "ffmpeg",
-            "libavcodec59",      # Changed from 58
-            "libavformat59",     # Changed from 58
-            "libavutil57",       # Changed from 56
-            "libswscale6",       # Changed from 5
-            "portaudio19-dev",   # PortAudio development headers for PyAudio
-            "libasound2-dev",    # ALSA development headers
-            "python3-dev"       # Python development headers
+            "libavcodec59",  # Changed from 58
+            "libavformat59",  # Changed from 58
+            "libavutil57",  # Changed from 56
+            "libswscale6",  # Changed from 5
+            "portaudio19-dev",  # PortAudio development headers for PyAudio
+            "libasound2-dev",  # ALSA development headers
+            "python3-dev",  # Python development headers
         )
         .uv_pip_install(
             "liquid-audio>=1.0.0",
@@ -60,4 +60,3 @@ def get_secrets() -> list[modal.Secret]:
     """
     wandb_secret = modal.Secret.from_name("wandb-secret")
     return [wandb_secret]
-

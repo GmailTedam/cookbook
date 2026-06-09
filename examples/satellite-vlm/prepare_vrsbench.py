@@ -49,6 +49,7 @@ CAPTIONING_PROMPT = "Describe this satellite image in detail."
 # Download
 # ---------------------------------------------------------------------------
 
+
 def download_vrsbench(data_dir: str) -> Path:
     """Download VRSBench from HuggingFace Hub."""
     data_path = Path(data_dir)
@@ -111,6 +112,7 @@ def download_vrsbench(data_dir: str) -> Path:
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def make_vlm_message(image_filename: str, user_text: str, assistant_text: str) -> dict:
     """Create a single VLM SFT training sample in leap-finetune format."""
     return {
@@ -161,7 +163,10 @@ def write_jsonl(samples: list[dict], output_path: str) -> None:
 # Convert training data (ShareGPT format with [tag] prefixes)
 # ---------------------------------------------------------------------------
 
-def convert_train(data: list[dict], task_filter: str | None = None) -> dict[str, list[dict]]:
+
+def convert_train(
+    data: list[dict], task_filter: str | None = None
+) -> dict[str, list[dict]]:
     """Convert VRSBench training data to VLM SFT format.
 
     Returns dict mapping task name -> list of samples.
@@ -182,7 +187,9 @@ def convert_train(data: list[dict], task_filter: str | None = None) -> dict[str,
                 continue
             # Extract question: strip "<image>\n[vqa] " prefix and " A short answer..." suffix
             question = human_text.replace("<image>\n", "").replace("[vqa] ", "")
-            question = re.sub(r"\.\s*A short answer to the question is\s*$", "", question).strip()
+            question = re.sub(
+                r"\.\s*A short answer to the question is\s*$", "", question
+            ).strip()
             if question and gpt_text:
                 results["vqa"].append(make_vlm_message(image, question, gpt_text))
 
@@ -194,13 +201,17 @@ def convert_train(data: list[dict], task_filter: str | None = None) -> dict[str,
             if ref_expr and bbox:
                 user_text = GROUNDING_PROMPT.format(target=ref_expr)
                 bbox_json = json.dumps([{"label": ref_expr, "bbox": bbox}])
-                results["grounding"].append(make_vlm_message(image, user_text, bbox_json))
+                results["grounding"].append(
+                    make_vlm_message(image, user_text, bbox_json)
+                )
 
         elif "[caption]" in human_text:
             if task_filter and task_filter != "captioning":
                 continue
             if gpt_text:
-                results["captioning"].append(make_vlm_message(image, CAPTIONING_PROMPT, gpt_text))
+                results["captioning"].append(
+                    make_vlm_message(image, CAPTIONING_PROMPT, gpt_text)
+                )
 
     return results
 
@@ -208,6 +219,7 @@ def convert_train(data: list[dict], task_filter: str | None = None) -> dict[str,
 # ---------------------------------------------------------------------------
 # Convert eval data (flat format with image_id, question, ground_truth)
 # ---------------------------------------------------------------------------
+
 
 def convert_eval_vqa(data: list[dict]) -> list[dict]:
     samples = []
@@ -266,6 +278,7 @@ def convert_eval_captioning(data: list[dict]) -> list[dict]:
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
+
 
 def main():
     parser = argparse.ArgumentParser(
@@ -345,11 +358,11 @@ def main():
             all_train.extend(train_by_task[t])
         random.Random(42).shuffle(all_train)
         output = args.output or f"{out_dir}/vrsbench_multitask_train.jsonl"
-        print(f"\nTraining data (mixed):")
+        print("\nTraining data (mixed):")
         write_jsonl(all_train, output)
     else:
         output = args.output or f"{out_dir}/vrsbench_{args.task}_train.jsonl"
-        print(f"\nTraining data:")
+        print("\nTraining data:")
         write_jsonl(train_by_task[args.task], output)
 
     # --- Load and convert eval data (always separate per task) ---
@@ -361,7 +374,9 @@ def main():
         "captioning": ("VRSBench_EVAL_Cap.json", convert_eval_captioning),
     }
 
-    tasks_to_eval = ["vqa", "grounding", "captioning"] if args.task == "all" else [args.task]
+    tasks_to_eval = (
+        ["vqa", "grounding", "captioning"] if args.task == "all" else [args.task]
+    )
 
     for task in tasks_to_eval:
         eval_file, converter = eval_converters[task]
@@ -378,13 +393,15 @@ def main():
 
     # --- Summary ---
     total_train = sum(len(v) for v in train_by_task.values())
-    print(f"\n=== Summary ===")
+    print("\n=== Summary ===")
     for t, samples in train_by_task.items():
         if samples:
             print(f"  {t}: {len(samples):,} training samples")
     print(f"  Total: {total_train:,} training samples")
-    print(f"\nRun training:")
-    print(f"  uv run leap-finetune cookbook/satellite-vlm/configs/vrsbench_multitask.yaml")
+    print("\nRun training:")
+    print(
+        "  uv run leap-finetune cookbook/satellite-vlm/configs/vrsbench_multitask.yaml"
+    )
 
 
 def _run_on_modal(args: argparse.Namespace) -> None:
@@ -412,8 +429,10 @@ def _run_on_modal(args: argparse.Namespace) -> None:
         cmd = [
             sys.executable,
             "/app/prepare_vrsbench.py",
-            "--task", task,
-            "--data-dir", "/satellite-vlm/data/vrsbench",
+            "--task",
+            task,
+            "--data-dir",
+            "/satellite-vlm/data/vrsbench",
         ]
         if limit is not None:
             cmd += ["--limit", str(limit)]
@@ -428,7 +447,9 @@ def _run_on_modal(args: argparse.Namespace) -> None:
             prepare.remote(args.task, args.limit, args.skip_download)
 
     print(f"\nData ready in Modal volume '{MODAL_VOLUME_NAME}'.")
-    print(f"Next step: uv run leap-finetune cookbook/examples/satellite-vlm/configs/vrsbench_multitask_modal.yaml")
+    print(
+        "Next step: uv run leap-finetune cookbook/examples/satellite-vlm/configs/vrsbench_multitask_modal.yaml"
+    )
 
 
 if __name__ == "__main__":

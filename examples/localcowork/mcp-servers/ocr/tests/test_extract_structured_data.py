@@ -38,7 +38,11 @@ async def test_extract_email(tool: ExtractStructuredData) -> None:
     result = await tool.execute(
         tool.get_params_model()(
             text="Contact us at support@example.com for help",
-            extraction_schema={"properties": {"email": {"type": "string", "description": "Email address"}}},
+            extraction_schema={
+                "properties": {
+                    "email": {"type": "string", "description": "Email address"}
+                }
+            },
         )
     )
 
@@ -86,7 +90,11 @@ async def test_missing_field_returns_none(tool: ExtractStructuredData) -> None:
     result = await tool.execute(
         tool.get_params_model()(
             text="Some random text without relevant data",
-            extraction_schema={"properties": {"phone": {"type": "string", "description": "Phone number"}}},
+            extraction_schema={
+                "properties": {
+                    "phone": {"type": "string", "description": "Phone number"}
+                }
+            },
         )
     )
 

@@ -33,13 +33,17 @@ def create_checklist_router(manager: ConnectionManager) -> APIRouter:
             results.append(
                 {
                     "test": "Open front-right window",
-                    "result": await manager.send_rpc_request(ws, "carWindows.set", {"id": "fr", "open": True}),
+                    "result": await manager.send_rpc_request(
+                        ws, "carWindows.set", {"id": "fr", "open": True}
+                    ),
                 }
             )
             await asyncio.sleep(0.5)
 
             # Test 2: Check window state
-            window_state = await manager.send_rpc_request(ws, "carWindows.get", {"id": "fr"})
+            window_state = await manager.send_rpc_request(
+                ws, "carWindows.get", {"id": "fr"}
+            )
             results.append(
                 {
                     "test": "Verify window opened",
@@ -52,7 +56,9 @@ def create_checklist_router(manager: ConnectionManager) -> APIRouter:
             results.append(
                 {
                     "test": "Close front-right window",
-                    "result": await manager.send_rpc_request(ws, "carWindows.set", {"id": "fr", "open": False}),
+                    "result": await manager.send_rpc_request(
+                        ws, "carWindows.set", {"id": "fr", "open": False}
+                    ),
                 }
             )
             await asyncio.sleep(0.5)
@@ -61,7 +67,9 @@ def create_checklist_router(manager: ConnectionManager) -> APIRouter:
             results.append(
                 {
                     "test": "Set temperature to 22°C",
-                    "result": await manager.send_rpc_request(ws, "climate.setTarget", {"temperature": 22}),
+                    "result": await manager.send_rpc_request(
+                        ws, "climate.setTarget", {"temperature": 22}
+                    ),
                 }
             )
             await asyncio.sleep(0.5)
@@ -91,7 +99,11 @@ def create_checklist_router(manager: ConnectionManager) -> APIRouter:
         except Exception as e:
             return JSONResponse(
                 status_code=500,
-                content={"status": "error", "message": str(e), "partial_results": results},
+                content={
+                    "status": "error",
+                    "message": str(e),
+                    "partial_results": results,
+                },
             )
 
     @router.get("/checklist/full-system")
@@ -118,7 +130,9 @@ def create_checklist_router(manager: ConnectionManager) -> APIRouter:
             results.append(
                 {
                     "test": "Open all windows",
-                    "result": await manager.send_rpc_request(ws, "carWindows.openAll", {}),
+                    "result": await manager.send_rpc_request(
+                        ws, "carWindows.openAll", {}
+                    ),
                 }
             )
             await asyncio.sleep(0.5)
@@ -137,7 +151,9 @@ def create_checklist_router(manager: ConnectionManager) -> APIRouter:
             results.append(
                 {
                     "test": "Close all windows",
-                    "result": await manager.send_rpc_request(ws, "carWindows.closeAll", {}),
+                    "result": await manager.send_rpc_request(
+                        ws, "carWindows.closeAll", {}
+                    ),
                 }
             )
             await asyncio.sleep(0.5)
@@ -146,7 +162,9 @@ def create_checklist_router(manager: ConnectionManager) -> APIRouter:
             results.append(
                 {
                     "test": "Toggle rear-left window",
-                    "result": await manager.send_rpc_request(ws, "carWindows.toggle", {"id": "rl"}),
+                    "result": await manager.send_rpc_request(
+                        ws, "carWindows.toggle", {"id": "rl"}
+                    ),
                 }
             )
             await asyncio.sleep(0.3)
@@ -213,7 +231,9 @@ def create_checklist_router(manager: ConnectionManager) -> APIRouter:
             results.append(
                 {
                     "test": "Set temperature to 24°C",
-                    "result": await manager.send_rpc_request(ws, "climate.setTarget", {"temperature": 24}),
+                    "result": await manager.send_rpc_request(
+                        ws, "climate.setTarget", {"temperature": 24}
+                    ),
                 }
             )
             await asyncio.sleep(0.3)
@@ -222,7 +242,9 @@ def create_checklist_router(manager: ConnectionManager) -> APIRouter:
             results.append(
                 {
                     "test": "Set fan to level 3",
-                    "result": await manager.send_rpc_request(ws, "climate.setFan", {"level": 3}),
+                    "result": await manager.send_rpc_request(
+                        ws, "climate.setFan", {"level": 3}
+                    ),
                 }
             )
             await asyncio.sleep(0.3)
@@ -233,7 +255,8 @@ def create_checklist_router(manager: ConnectionManager) -> APIRouter:
                 {
                     "test": "Verify climate settings",
                     "result": climate,
-                    "passed": climate.get("targetTemp") == 24 and climate.get("fanLevel") == 3,
+                    "passed": climate.get("targetTemp") == 24
+                    and climate.get("fanLevel") == 3,
                 }
             )
 
@@ -246,7 +269,9 @@ def create_checklist_router(manager: ConnectionManager) -> APIRouter:
             results.append(
                 {
                     "test": "Set navigation destination",
-                    "result": await manager.send_rpc_request(ws, "navigation.setDestination", {}),
+                    "result": await manager.send_rpc_request(
+                        ws, "navigation.setDestination", {}
+                    ),
                 }
             )
             await asyncio.sleep(0.3)
@@ -265,7 +290,9 @@ def create_checklist_router(manager: ConnectionManager) -> APIRouter:
             results.append(
                 {
                     "test": "Start navigation",
-                    "result": await manager.send_rpc_request(ws, "navigation.start", {}),
+                    "result": await manager.send_rpc_request(
+                        ws, "navigation.start", {}
+                    ),
                 }
             )
             await asyncio.sleep(1.0)
@@ -274,7 +301,9 @@ def create_checklist_router(manager: ConnectionManager) -> APIRouter:
             results.append(
                 {
                     "test": "Pause navigation",
-                    "result": await manager.send_rpc_request(ws, "navigation.pause", {}),
+                    "result": await manager.send_rpc_request(
+                        ws, "navigation.pause", {}
+                    ),
                 }
             )
             await asyncio.sleep(0.3)
@@ -283,7 +312,9 @@ def create_checklist_router(manager: ConnectionManager) -> APIRouter:
             results.append(
                 {
                     "test": "Clear navigation",
-                    "result": await manager.send_rpc_request(ws, "navigation.clear", {}),
+                    "result": await manager.send_rpc_request(
+                        ws, "navigation.clear", {}
+                    ),
                 }
             )
             await asyncio.sleep(0.3)
@@ -312,7 +343,11 @@ def create_checklist_router(manager: ConnectionManager) -> APIRouter:
         except Exception as e:
             return JSONResponse(
                 status_code=500,
-                content={"status": "error", "message": str(e), "partial_results": results},
+                content={
+                    "status": "error",
+                    "message": str(e),
+                    "partial_results": results,
+                },
             )
 
     return router

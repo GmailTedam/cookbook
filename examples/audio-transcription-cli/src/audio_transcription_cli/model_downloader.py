@@ -3,13 +3,10 @@
 import os
 import shutil
 import stat
-import sys
 import zipfile
 from pathlib import Path
 
 from huggingface_hub import snapshot_download
-
-from .platform_utils import get_platform_info
 
 
 class ModelDownloader:
@@ -39,23 +36,28 @@ class ModelDownloader:
     @property
     def llama_cpp_binary_dir(self) -> Path:
         """Return the path to the llama-lfm2-audio binary for the current platform."""
-        return Path(self.target_dir) / "runners" / self.platform / f"lfm2-audio-{self.platform}"
+        return (
+            Path(self.target_dir)
+            / "runners"
+            / self.platform
+            / f"lfm2-audio-{self.platform}"
+        )
 
     @property
     def model_path(self) -> Path:
         """Return the path to the main model file."""
         return Path(self.target_dir) / self.model_filename
-    
+
     @property
     def mmproj_path(self) -> Path:
         """Return the path to the mmproj file."""
         return Path(self.target_dir) / self.mmproj_filename
-    
+
     @property
     def audiodecoder_path(self) -> Path:
         """Return the path to the audiodecoder file."""
         return Path(self.target_dir) / self.audiodecoder_filename
-    
+
     def download(self) -> bool:
         """
         Download the model files and llama.cpp builds necessary to use them
@@ -75,7 +77,7 @@ class ModelDownloader:
         if os.path.exists(self.target_dir):
             if self._validate_existing_download():
                 print(f"✅ Valid download already exists at: {self.target_dir}")
-                
+
                 # Fix binary permissions just in case
                 self._make_llama_cpp_binaries_executable()
 
@@ -123,7 +125,7 @@ class ModelDownloader:
             "--audio",
             audio_file_path,
         ]
-    
+
     def _validate_existing_download(self) -> bool:
         """Check if the target directory contains a valid download."""
         target_path = Path(self.target_dir)
@@ -143,9 +145,9 @@ class ModelDownloader:
         if not self.llama_cpp_binary_dir.exists():
             return False
 
-        if not (self.llama_cpp_binary_dir / self.llama_binary_name).exists():   
+        if not (self.llama_cpp_binary_dir / self.llama_binary_name).exists():
             return False
-        
+
         return True
 
     def _clone_repository(self) -> bool:
@@ -182,8 +184,8 @@ class ModelDownloader:
         """Extract the platform-specific llama.cpp binaries from zip file."""
         try:
             zip_filename = f"lfm2-audio-{self.platform}.zip"
-            zip_path = Path(self.target_dir) / 'runners' / self.platform / zip_filename
-            
+            zip_path = Path(self.target_dir) / "runners" / self.platform / zip_filename
+
             if not zip_path.exists():
                 print(f"❌ Platform zip file not found: {zip_path}")
                 available_zips = list(Path(self.target_dir).glob("llama.cpp-*.zip"))
@@ -211,7 +213,7 @@ class ModelDownloader:
     def _make_llama_cpp_binaries_executable(self) -> bool:
         """
         Make the extracted binaries executable.
-        
+
         """
         try:
             for file_path in Path(self.llama_cpp_binary_dir).iterdir():
@@ -256,25 +258,25 @@ class ModelDownloader:
         import tempfile
         import numpy as np
         import soundfile as sf
-        
+
         try:
             print("🔥 Warming up llama.cpp model...")
-            
+
             # Generate a short silent audio file for warming up
             sample_rate = 16000
             duration = 0.5  # 0.5 seconds of silence
             silence = np.zeros(int(sample_rate * duration), dtype=np.float32)
-            
+
             # Create temporary file for warm-up audio
-            with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as temp_file:
+            with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as temp_file:
                 temp_audio_path = temp_file.name
-                
+
             # Write silent audio to temp file
             sf.write(temp_audio_path, silence, sample_rate)
-            
+
             # Get command for warm-up
             cmd = self.get_model_command(temp_audio_path)
-            
+
             # Run warm-up with short timeout
             result = subprocess.run(
                 cmd,
@@ -283,16 +285,17 @@ class ModelDownloader:
                 timeout=10,  # Short timeout for warm-up
                 check=False,
             )
-            
+
             # Clean up temp file
             import os
+
             os.unlink(temp_audio_path)
-            
+
             if result.returncode == 0:
                 print("✅ Model warm-up completed successfully")
             else:
                 print("⚠️  Model warm-up completed with warnings (this is normal)")
-                
+
         except Exception as e:
             print(f"⚠️  Model warm-up failed: {e} (transcription will still work)")
             # Don't raise - warm-up failure shouldn't prevent initialization

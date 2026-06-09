@@ -14,7 +14,7 @@ import asyncio
 import json
 import sys
 from abc import ABC, abstractmethod
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any, Generic, TypeVar
 
 from pydantic import BaseModel, ValidationError
@@ -165,7 +165,10 @@ class MCPServer:
                 error_resp = {
                     "jsonrpc": "2.0",
                     "id": 0,
-                    "error": {"code": ErrorCodes.PARSE_ERROR, "message": "Invalid JSON"},
+                    "error": {
+                        "code": ErrorCodes.PARSE_ERROR,
+                        "message": "Invalid JSON",
+                    },
                 }
                 sys.stdout.write(json.dumps(error_resp) + "\n")
                 sys.stdout.flush()

@@ -12,6 +12,7 @@ Usage:
     # Run a subset of tasks
     uv run benchmark/run.py --model LiquidAI/LFM2-24B-A2B-GGUF:Q4_0 --task 1,2,3
 """
+
 from __future__ import annotations
 
 import argparse
@@ -42,6 +43,7 @@ _DATA_DIR = _PROJECT_ROOT / "data"
 
 # ── Metrics dataclass ─────────────────────────────────────────────────────────
 
+
 @dataclass
 class TaskResult:
     task_id: int
@@ -58,6 +60,7 @@ class TaskResult:
 
 
 # ── Instrumented LLM wrapper ──────────────────────────────────────────────────
+
 
 class InstrumentedLLMClient:
     """Wraps any LLMClient to capture per-task token counts and call counts."""
@@ -88,6 +91,7 @@ class InstrumentedLLMClient:
 
 # ── Data-dir cleanup ──────────────────────────────────────────────────────────
 
+
 def clean_data_dir(data_dir: Path) -> None:
     """Remove all agent-generated files before each task run."""
     tasks_file = data_dir / "tasks.json"
@@ -104,6 +108,7 @@ def clean_data_dir(data_dir: Path) -> None:
 
 
 # ── Task runner ───────────────────────────────────────────────────────────────
+
 
 def run_task(
     task: Task,
@@ -152,6 +157,7 @@ def run_task(
 
 
 # ── Output helpers ────────────────────────────────────────────────────────────
+
 
 def print_summary(results: list[TaskResult], model: str, date: str) -> None:
     print(f"\nModel : {model}")
@@ -207,16 +213,19 @@ def save_results(results: list[TaskResult], model: str, date: str) -> Path:
 
 # ── CLI ───────────────────────────────────────────────────────────────────────
 
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="Run the Meeting Intelligence Agent benchmark"
     )
     parser.add_argument(
-        "--model", default=None,
+        "--model",
+        default=None,
         help="Model name or HuggingFace/GGUF path (auto-starts llama-server)",
     )
     parser.add_argument(
-        "--task", default=None,
+        "--task",
+        default=None,
         help="Comma-separated task IDs to run (default: all 10)",
     )
     args = parser.parse_args()

@@ -48,7 +48,9 @@ def check_build_tools() -> None:
         if result.returncode != 0:
             print(f"Missing required tool: {tool}")
             if tool in ("cmake", "c++"):
-                print("  On macOS: run `xcode-select --install` and `brew install cmake`")
+                print(
+                    "  On macOS: run `xcode-select --install` and `brew install cmake`"
+                )
             sys.exit(1)
 
 
@@ -61,7 +63,18 @@ def setup_llama_cpp() -> None:
     if not quantize_bin.exists():
         print("Building llama-quantize ...")
         run(["cmake", "-B", "build"], cwd=LLAMA_CPP_DIR)
-        run(["cmake", "--build", "build", "--config", "Release", "-t", "llama-quantize"], cwd=LLAMA_CPP_DIR)
+        run(
+            [
+                "cmake",
+                "--build",
+                "build",
+                "--config",
+                "Release",
+                "-t",
+                "llama-quantize",
+            ],
+            cwd=LLAMA_CPP_DIR,
+        )
 
     # The project venv already provides all packages needed by convert_hf_to_gguf.py
     # (gguf, transformers, torch, numpy, sentencepiece, protobuf), so no separate
@@ -71,26 +84,33 @@ def setup_llama_cpp() -> None:
 def convert_to_f16(checkpoint: Path, f16_output: Path) -> None:
     convert_script = LLAMA_CPP_DIR / "convert_hf_to_gguf.py"
     print(f"Converting backbone to F16 GGUF: {f16_output} ...")
-    run([
-        sys.executable,
-        str(convert_script),
-        str(checkpoint),
-        "--outtype", "f16",
-        "--outfile", str(f16_output),
-    ])
+    run(
+        [
+            sys.executable,
+            str(convert_script),
+            str(checkpoint),
+            "--outtype",
+            "f16",
+            "--outfile",
+            str(f16_output),
+        ]
+    )
 
 
 def convert_to_mmproj(checkpoint: Path, mmproj_output: Path) -> None:
     """Extract vision tower + projector into a mmproj GGUF using --mmproj mode."""
     convert_script = LLAMA_CPP_DIR / "convert_hf_to_gguf.py"
     print(f"Converting vision components to mmproj GGUF: {mmproj_output} ...")
-    run([
-        sys.executable,
-        str(convert_script),
-        str(checkpoint),
-        "--mmproj",
-        "--outfile", str(mmproj_output),
-    ])
+    run(
+        [
+            sys.executable,
+            str(convert_script),
+            str(checkpoint),
+            "--mmproj",
+            "--outfile",
+            str(mmproj_output),
+        ]
+    )
 
 
 def quantize(f16_path: Path, output: Path, quant: str) -> None:
@@ -104,7 +124,10 @@ def quantize(f16_path: Path, output: Path, quant: str) -> None:
 
 def mmproj_path(output: Path) -> Path:
     """Derive mmproj output path from the backbone output path."""
-    return output.parent / f"mmproj-{output.stem.replace('-' + output.stem.split('-')[-1], '')}.gguf"
+    return (
+        output.parent
+        / f"mmproj-{output.stem.replace('-' + output.stem.split('-')[-1], '')}.gguf"
+    )
 
 
 def main() -> None:
@@ -122,7 +145,7 @@ def main() -> None:
         required=True,
         metavar="PATH",
         help="Output path for the backbone GGUF (e.g. ./outputs/model-Q8_0.gguf). "
-             "The mmproj is written alongside it as mmproj-<stem>.gguf.",
+        "The mmproj is written alongside it as mmproj-<stem>.gguf.",
     )
     parser.add_argument(
         "--quant",
@@ -159,15 +182,19 @@ def main() -> None:
     convert_to_mmproj(checkpoint, mmproj)
 
     print()
-    print(f"Done.")
+    print("Done.")
     print(f"  Backbone : {output}")
     print(f"  mmproj   : {mmproj}")
     print()
     print("To evaluate with the local backend:")
-    print(f"  uv run scripts/evaluate.py --backend local --model {output} --mmproj {mmproj} --split test")
+    print(
+        f"  uv run scripts/evaluate.py --backend local --model {output} --mmproj {mmproj} --split test"
+    )
     print()
     print("To run the prediction loop:")
-    print(f"  uv run scripts/predict.py --backend local --model {output} --mmproj {mmproj}")
+    print(
+        f"  uv run scripts/predict.py --backend local --model {output} --mmproj {mmproj}"
+    )
 
 
 if __name__ == "__main__":

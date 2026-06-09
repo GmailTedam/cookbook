@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 
 from mcp_base import MCPError
-from tools.transcribe_audio import Params, Result, SegmentDict, TranscribeAudio
+from tools.transcribe_audio import Params, SegmentDict, TranscribeAudio
 
 
 # ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -113,7 +113,9 @@ class TestTranscribeAudioErrors:
         assert "not found" in str(exc_info.value).lower()
 
     @pytest.mark.asyncio
-    async def test_unsupported_extension_raises_error(self, unsupported_file: Path) -> None:
+    async def test_unsupported_extension_raises_error(
+        self, unsupported_file: Path
+    ) -> None:
         """Transcribing an unsupported format raises MCPError."""
         tool = _make_tool()
         params = Params(path=str(unsupported_file))

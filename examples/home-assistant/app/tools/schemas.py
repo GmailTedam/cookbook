@@ -7,7 +7,17 @@ TOOL_SCHEMAS = [
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "room":  {"type": "string", "enum": ["living_room", "bedroom", "kitchen", "bathroom", "office", "hallway"]},
+                    "room": {
+                        "type": "string",
+                        "enum": [
+                            "living_room",
+                            "bedroom",
+                            "kitchen",
+                            "bathroom",
+                            "office",
+                            "hallway",
+                        ],
+                    },
                     "state": {"type": "string", "enum": ["on", "off"]},
                 },
                 "required": ["room", "state"],
@@ -23,7 +33,7 @@ TOOL_SCHEMAS = [
                 "type": "object",
                 "properties": {
                     "temperature": {"type": "integer", "minimum": 60, "maximum": 80},
-                    "mode":        {"type": "string", "enum": ["heat", "cool", "auto"]},
+                    "mode": {"type": "string", "enum": ["heat", "cool", "auto"]},
                 },
                 "required": ["temperature", "mode"],
             },
@@ -37,7 +47,10 @@ TOOL_SCHEMAS = [
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "door":  {"type": "string", "enum": ["front", "back", "garage", "side"]},
+                    "door": {
+                        "type": "string",
+                        "enum": ["front", "back", "garage", "side"],
+                    },
                     "state": {"type": "string", "enum": ["lock", "unlock"]},
                 },
                 "required": ["door", "state"],
@@ -52,8 +65,14 @@ TOOL_SCHEMAS = [
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "device_type": {"type": "string", "enum": ["lights", "thermostat", "door", "all"]},
-                    "room":        {"type": "string", "description": "Optional room name to filter lights status."},
+                    "device_type": {
+                        "type": "string",
+                        "enum": ["lights", "thermostat", "door", "all"],
+                    },
+                    "room": {
+                        "type": "string",
+                        "description": "Optional room name to filter lights status.",
+                    },
                 },
                 "required": ["device_type"],
             },
@@ -67,7 +86,10 @@ TOOL_SCHEMAS = [
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "scene": {"type": "string", "enum": ["movie_night", "bedtime", "morning", "away", "party"]},
+                    "scene": {
+                        "type": "string",
+                        "enum": ["movie_night", "bedtime", "morning", "away", "party"],
+                    },
                 },
                 "required": ["scene"],
             },
@@ -87,7 +109,15 @@ TOOL_SCHEMAS = [
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "reason": {"type": "string", "enum": ["ambiguous", "off_topic", "incomplete", "unsupported_device"]},
+                    "reason": {
+                        "type": "string",
+                        "enum": [
+                            "ambiguous",
+                            "off_topic",
+                            "incomplete",
+                            "unsupported_device",
+                        ],
+                    },
                 },
                 "required": ["reason"],
             },

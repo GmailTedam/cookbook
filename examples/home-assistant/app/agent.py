@@ -9,11 +9,11 @@ from app.tools.handlers import TOOL_HANDLERS
 
 load_dotenv()
 
-local_client  = OpenAI(base_url="http://localhost:8080/v1", api_key="unused")
+local_client = OpenAI(base_url="http://localhost:8080/v1", api_key="unused")
 openai_client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY", ""))
 
 BACKENDS = {
-    "local":  {"client": local_client,  "model": "local"},
+    "local": {"client": local_client, "model": "local"},
     "openai": {"client": openai_client, "model": "gpt-4o-mini"},
 }
 
@@ -42,7 +42,9 @@ def _extract_lfm2_tool_calls(content: str) -> list[dict] | None:
 
     Returns a list of {"name": str, "arguments": dict} or None.
     """
-    match = re.search(r"<\|tool_call_start\|>(.*?)<\|tool_call_end\|>", content, re.DOTALL)
+    match = re.search(
+        r"<\|tool_call_start\|>(.*?)<\|tool_call_end\|>", content, re.DOTALL
+    )
     if not match:
         return None
     inner = match.group(1).strip()
@@ -65,7 +67,11 @@ def _extract_lfm2_tool_calls(content: str) -> list[dict] | None:
     try:
         tree = ast.parse(inner, mode="eval")
         body = tree.body
-        nodes = body.elts if isinstance(body, ast.List) else ([body] if isinstance(body, ast.Call) else [])
+        nodes = (
+            body.elts
+            if isinstance(body, ast.List)
+            else ([body] if isinstance(body, ast.Call) else [])
+        )
         result = []
         for node in nodes:
             if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
@@ -77,7 +83,6 @@ def _extract_lfm2_tool_calls(content: str) -> list[dict] | None:
         pass
 
     return None
-
 
 
 def get_model_name(backend: str, port: int = 8080) -> str:
@@ -109,7 +114,7 @@ def run_agent(
     else:
         backend_cfg = BACKENDS[backend]
         client = backend_cfg["client"]
-        model  = backend_cfg["model"]
+        model = backend_cfg["model"]
 
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT},
@@ -156,18 +161,23 @@ def run_agent(
             if duplicate:
                 break
 
-            messages.append({
-                "role": "assistant",
-                "content": message.content,
-                "tool_calls": [
-                    {
-                        "id": tc.id,
-                        "type": tc.type,
-                        "function": {"name": tc.function.name, "arguments": tc.function.arguments},
-                    }
-                    for tc in structured_calls
-                ],
-            })
+            messages.append(
+                {
+                    "role": "assistant",
+                    "content": message.content,
+                    "tool_calls": [
+                        {
+                            "id": tc.id,
+                            "type": tc.type,
+                            "function": {
+                                "name": tc.function.name,
+                                "arguments": tc.function.arguments,
+                            },
+                        }
+                        for tc in structured_calls
+                    ],
+                }
+            )
 
             for tool_call in structured_calls:
                 name = tool_call.function.name
@@ -181,39 +191,54 @@ def run_agent(
 
                 handler = TOOL_HANDLERS.get(name)
                 try:
-                    result = handler(**args) if handler else {"error": f"Unknown tool: {name}"}
+                    result = (
+                        handler(**args)
+                        if handler
+                        else {"error": f"Unknown tool: {name}"}
+                    )
                 except Exception as exc:
                     result = {"error": str(exc)}
 
                 if on_tool_call:
                     on_tool_call(name, args, result)
 
-                messages.append({
-                    "role": "tool",
-                    "tool_call_id": tool_call.id,
-                    "content": json.dumps(result),
-                })
+                messages.append(
+                    {
+                        "role": "tool",
+                        "tool_call_id": tool_call.id,
+                        "content": json.dumps(result),
+                    }
+                )
 
         else:
             # LFM2 text-format tool calls: parse from content and execute handlers.
             assert lfm2_calls is not None
             duplicate = any(
-                f"{c['name']}:{json.dumps(c['arguments'], sort_keys=True)}" in seen_calls
+                f"{c['name']}:{json.dumps(c['arguments'], sort_keys=True)}"
+                in seen_calls
                 for c in lfm2_calls
             )
             if duplicate:
                 break
 
             fake_tool_calls = [
-                {"id": f"lfm2_{i}", "type": "function",
-                 "function": {"name": c["name"], "arguments": json.dumps(c["arguments"])}}
+                {
+                    "id": f"lfm2_{i}",
+                    "type": "function",
+                    "function": {
+                        "name": c["name"],
+                        "arguments": json.dumps(c["arguments"]),
+                    },
+                }
                 for i, c in enumerate(lfm2_calls)
             ]
-            messages.append({
-                "role": "assistant",
-                "content": message.content,
-                "tool_calls": fake_tool_calls,
-            })
+            messages.append(
+                {
+                    "role": "assistant",
+                    "content": message.content,
+                    "tool_calls": fake_tool_calls,
+                }
+            )
 
             for i, call_dict in enumerate(lfm2_calls):
                 name = call_dict["name"]
@@ -224,18 +249,24 @@ def run_agent(
 
                 handler = TOOL_HANDLERS.get(name)
                 try:
-                    result = handler(**args) if handler else {"error": f"Unknown tool: {name}"}
+                    result = (
+                        handler(**args)
+                        if handler
+                        else {"error": f"Unknown tool: {name}"}
+                    )
                 except Exception as exc:
                     result = {"error": str(exc)}
 
                 if on_tool_call:
                     on_tool_call(name, args, result)
 
-                messages.append({
-                    "role": "tool",
-                    "tool_call_id": f"lfm2_{i}",
-                    "content": json.dumps(result),
-                })
+                messages.append(
+                    {
+                        "role": "tool",
+                        "tool_call_id": f"lfm2_{i}",
+                        "content": json.dumps(result),
+                    }
+                )
 
     if final_response is None:
         # Forced text-only call: model summarises what it just did.

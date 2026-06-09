@@ -15,7 +15,9 @@ import sys
 from pydantic import BaseModel, Field
 
 # ─── Shared base import ──────────────────────────────────────────────────────
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "..", "_shared", "py"))
+sys.path.insert(
+    0, os.path.join(os.path.dirname(__file__), "..", "..", "..", "_shared", "py")
+)
 
 from mcp_base import MCPError, MCPResult, MCPTool, ErrorCodes  # noqa: E402
 
@@ -78,9 +80,7 @@ class SearchDocuments(MCPTool[Params, Result]):
 
             return MCPResult(success=True, data=Result(results=top))
         except Exception as e:
-            raise MCPError(
-                ErrorCodes.INTERNAL_ERROR, f"Search failed: {e}"
-            ) from e
+            raise MCPError(ErrorCodes.INTERNAL_ERROR, f"Search failed: {e}") from e
 
 
 # ─── Helpers ──────────────────────────────────────────────────────────────────

@@ -44,11 +44,13 @@ class Agent:
                 args_preview = ", ".join(f"{k}={v!r}" for k, v in call["input"].items())
                 print(f"  [tool] {call['name']}({args_preview})")
                 result = execute_tool(call["name"], call["input"])
-                tool_results.append({
-                    "type": "tool_result",
-                    "tool_use_id": call["id"],
-                    "content": result,
-                })
+                tool_results.append(
+                    {
+                        "type": "tool_result",
+                        "tool_use_id": call["id"],
+                        "content": result,
+                    }
+                )
 
             # Feed results back as a user message and loop
             self._context.add({"role": "user", "content": tool_results})

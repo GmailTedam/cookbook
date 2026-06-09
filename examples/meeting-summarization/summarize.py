@@ -38,7 +38,9 @@ def load_model(model: str, hf_model_file: str = None) -> Llama:
     """
     if hf_model_file:
         # Download from HuggingFace
-        console.print(f"[cyan]Downloading[/cyan] [yellow]{hf_model_file}[/yellow] from HuggingFace repository: [blue]{model}[/blue]")
+        console.print(
+            f"[cyan]Downloading[/cyan] [yellow]{hf_model_file}[/yellow] from HuggingFace repository: [blue]{model}[/blue]"
+        )
         model_path = hf_hub_download(
             repo_id=model,
             filename=hf_model_file,
@@ -49,7 +51,9 @@ def load_model(model: str, hf_model_file: str = None) -> Llama:
         model_path = model
         if not os.path.exists(model_path):
             raise FileNotFoundError(f"Model file not found: {model_path}")
-        console.print(f"[cyan]Loading model from local path:[/cyan] [dim]{model_path}[/dim]")
+        console.print(
+            f"[cyan]Loading model from local path:[/cyan] [dim]{model_path}[/dim]"
+        )
 
     # Load the model
     model = Llama(
@@ -83,16 +87,18 @@ def load_transcript(path: str) -> str:
         # Load from remote URL
         console.print(f"[cyan]Fetching transcript from URL:[/cyan] [blue]{path}[/blue]")
         with urlopen(path) as response:
-            transcript = response.read().decode('utf-8')
-        console.print(f"[green]✓[/green] Transcript loaded from URL")
+            transcript = response.read().decode("utf-8")
+        console.print("[green]✓[/green] Transcript loaded from URL")
     else:
         # Load from local file
         if not os.path.exists(path):
             raise FileNotFoundError(f"Transcript file not found: {path}")
-        console.print(f"[cyan]Loading transcript from local file:[/cyan] [dim]{path}[/dim]")
+        console.print(
+            f"[cyan]Loading transcript from local file:[/cyan] [dim]{path}[/dim]"
+        )
         with open(path, "r") as f:
             transcript = f.read()
-        console.print(f"[green]✓[/green] Transcript loaded from file")
+        console.print("[green]✓[/green] Transcript loaded from file")
 
     return transcript
 
@@ -102,19 +108,21 @@ def main(
     transcript: str,
     hf_model_file: str = None,
 ):
-    console.print(Panel.fit(
-        "[bold cyan]Meeting Summarization CLI[/bold cyan]",
-        border_style="cyan"
-    ))
+    console.print(
+        Panel.fit(
+            "[bold cyan]Meeting Summarization CLI[/bold cyan]", border_style="cyan"
+        )
+    )
 
     # Load model
     model = load_model(model, hf_model_file)
 
     # Run inference
-    console.print(Panel(
-        "[bold yellow]Processing transcript...[/bold yellow]",
-        border_style="yellow"
-    ))
+    console.print(
+        Panel(
+            "[bold yellow]Processing transcript...[/bold yellow]", border_style="yellow"
+        )
+    )
 
     try:
         # Reset the model state before each inference to clear KV cache
@@ -136,7 +144,7 @@ def main(
         stream = model.create_chat_completion(
             messages=[
                 {"role": "system", "content": system_prompt},
-                {"role": "user", "content": transcript}
+                {"role": "user", "content": transcript},
             ],
             max_tokens=2048,
             temperature=0.0,
@@ -147,45 +155,49 @@ def main(
         # Collect tokens and print as they arrive
         summary_text = ""
         for chunk in stream:
-            delta = chunk['choices'][0]['delta']
-            if 'content' in delta:
-                token = delta['content']
+            delta = chunk["choices"][0]["delta"]
+            if "content" in delta:
+                token = delta["content"]
                 summary_text += token
-                console.print(token, end='', highlight=False)
+                console.print(token, end="", highlight=False)
 
         console.print("\n")
         console.rule("[dim]End of Summary[/dim]", style="dim")
 
     except Exception as e:
-        console.print(Panel(
-            f"[bold red]ERROR processing transcript:[/bold red]\n{e}",
-            border_style="red",
-            title="Error"
-        ))
+        console.print(
+            Panel(
+                f"[bold red]ERROR processing transcript:[/bold red]\n{e}",
+                border_style="red",
+                title="Error",
+            )
+        )
 
 
 if __name__ == "__main__":
-
     # CLI argument parser
     from argparse import ArgumentParser
-    parser = ArgumentParser(description="Meeting Summarization CLI - Summarize meeting transcripts using LLM")
+
+    parser = ArgumentParser(
+        description="Meeting Summarization CLI - Summarize meeting transcripts using LLM"
+    )
     parser.add_argument(
         "--model",
         type=str,
         default="LiquidAI/LFM2-2.6B-Transcript-GGUF",
-        help="Path to local GGUF model file, or HuggingFace repository ID (e.g., 'LiquidAI/LFM2-2.6B-Transcript-GGUF')"
+        help="Path to local GGUF model file, or HuggingFace repository ID (e.g., 'LiquidAI/LFM2-2.6B-Transcript-GGUF')",
     )
     parser.add_argument(
         "--hf-model-file",
         type=str,
         default="LFM2-2.6B-Transcript-Q4_0.gguf",
-        help="If using HuggingFace, specify the GGUF filename within the repo (e.g., 'llama-2-7b.Q4_K_M.gguf')"
+        help="If using HuggingFace, specify the GGUF filename within the repo (e.g., 'llama-2-7b.Q4_K_M.gguf')",
     )
     parser.add_argument(
         "--transcript-file",
         type=str,
         default="https://raw.githubusercontent.com/Liquid4All/cookbook/refs/heads/main/examples/meeting-summarization/transcripts/example_1.txt",
-        help="Path to the text file containing the transcript, or an HTTP/HTTPS URL"
+        help="Path to the text file containing the transcript, or an HTTP/HTTPS URL",
     )
     args = parser.parse_args()
 

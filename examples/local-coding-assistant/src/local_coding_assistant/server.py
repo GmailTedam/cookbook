@@ -14,10 +14,14 @@ def start_local_server(config: Config) -> subprocess.Popen:
 
     cmd = [
         "llama-server",
-        "--port", str(port),
-        "--ctx-size", str(config.local_ctx_size),
-        "--n-gpu-layers", str(config.local_n_gpu_layers),
-        "--flash-attn", "on",
+        "--port",
+        str(port),
+        "--ctx-size",
+        str(config.local_ctx_size),
+        "--n-gpu-layers",
+        str(config.local_n_gpu_layers),
+        "--flash-attn",
+        "on",
         "--jinja",
     ]
 

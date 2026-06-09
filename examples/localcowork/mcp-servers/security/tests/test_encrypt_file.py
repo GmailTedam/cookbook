@@ -15,7 +15,9 @@ def tool() -> EncryptFile:
     return EncryptFile()
 
 
-async def test_encrypt_creates_enc_file(tool: EncryptFile, plaintext_file: Path) -> None:
+async def test_encrypt_creates_enc_file(
+    tool: EncryptFile, plaintext_file: Path
+) -> None:
     """Should create an encrypted .enc file."""
     params = tool.get_params_model()(path=str(plaintext_file))
     result = await tool.execute(params)
@@ -30,7 +32,9 @@ async def test_encrypt_creates_enc_file(tool: EncryptFile, plaintext_file: Path)
     assert enc_path.read_bytes() != plaintext_file.read_bytes()
 
 
-async def test_encrypt_creates_key_file(tool: EncryptFile, plaintext_file: Path) -> None:
+async def test_encrypt_creates_key_file(
+    tool: EncryptFile, plaintext_file: Path
+) -> None:
     """Should create a .key file alongside the encrypted file."""
     params = tool.get_params_model()(path=str(plaintext_file))
     result = await tool.execute(params)

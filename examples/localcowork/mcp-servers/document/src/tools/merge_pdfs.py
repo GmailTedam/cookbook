@@ -17,7 +17,9 @@ from validation import assert_sandboxed, assert_absolute_path
 class Params(BaseModel):
     """Parameters for merge_pdfs."""
 
-    paths: list[str] = Field(description="Paths to PDFs to merge (in order)", min_length=2)
+    paths: list[str] = Field(
+        description="Paths to PDFs to merge (in order)", min_length=2
+    )
     output_path: str = Field(description="Where to save merged PDF")
 
 
@@ -75,4 +77,6 @@ class MergePdfs(MCPTool[Params, Result]):
         except MCPError:
             raise
         except Exception as e:
-            raise MCPError(ErrorCodes.INTERNAL_ERROR, f"Failed to merge PDFs: {e}") from e
+            raise MCPError(
+                ErrorCodes.INTERNAL_ERROR, f"Failed to merge PDFs: {e}"
+            ) from e

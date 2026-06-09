@@ -107,7 +107,9 @@ async def websocket_endpoint(websocket: WebSocket):
 @app.websocket("/ws-audio")
 async def websocket_audio_endpoint(websocket: WebSocket):
     await websocket.accept()
-    audio_client = AsyncOpenAI(base_url=f"http://127.0.0.1:{p_env.AUDIO_SERVER_PORT}/v1", api_key="dummy")
+    audio_client = AsyncOpenAI(
+        base_url=f"http://127.0.0.1:{p_env.AUDIO_SERVER_PORT}/v1", api_key="dummy"
+    )
 
     voice = "US female"
 
@@ -142,7 +144,9 @@ async def websocket_audio_endpoint(websocket: WebSocket):
                 ]
             else:  # tts
                 voice = data.get("voice", None) or voice
-                print(f"\n[AUDIO] Starting TTS (Text-to-Speech) with voice '{voice}': '{text}'")
+                print(
+                    f"\n[AUDIO] Starting TTS (Text-to-Speech) with voice '{voice}': '{text}'"
+                )
                 messages = [
                     {
                         "role": "system",
@@ -172,14 +176,18 @@ async def websocket_audio_endpoint(websocket: WebSocket):
                 if hasattr(delta, "audio_chunk") and delta.audio_chunk:
                     chunk_data = delta.audio_chunk["data"]
                     # Send audio chunk immediately for low latency
-                    await websocket.send_json({"type": "audio", "data": chunk_data, "sample_rate": 24000})
+                    await websocket.send_json(
+                        {"type": "audio", "data": chunk_data, "sample_rate": 24000}
+                    )
 
             # If ASR mode, process through tool calling and then TTS
             if mode == "asr" and transcribed_text:
                 print(f"[AUDIO] Transcribed: {transcribed_text}")
 
                 # Send User caption
-                await websocket.send_json({"type": "caption", "role": "driver", "text": transcribed_text})
+                await websocket.send_json(
+                    {"type": "caption", "role": "driver", "text": transcribed_text}
+                )
 
                 # Process through tool calling runtime
                 print("[AUDIO] Processing through tool calling model...")
@@ -249,7 +257,9 @@ async def websocket_audio_endpoint(websocket: WebSocket):
                     if hasattr(delta, "audio_chunk") and delta.audio_chunk:
                         chunk_data = delta.audio_chunk["data"]
                         # Send audio chunk immediately for low latency
-                        await websocket.send_json({"type": "audio", "data": chunk_data, "sample_rate": 24000})
+                        await websocket.send_json(
+                            {"type": "audio", "data": chunk_data, "sample_rate": 24000}
+                        )
 
             await websocket.send_json({"type": "done"})
 

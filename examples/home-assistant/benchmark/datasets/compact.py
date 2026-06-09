@@ -9,8 +9,7 @@ OUTPUT_FILE = DATASETS_DIR / "sft_data_agg.jsonl"
 
 def main():
     jsonl_files = sorted(
-        p for p in DATASETS_DIR.rglob("*.jsonl")
-        if p.resolve() != OUTPUT_FILE.resolve()
+        p for p in DATASETS_DIR.rglob("*.jsonl") if p.resolve() != OUTPUT_FILE.resolve()
     )
 
     if not jsonl_files:

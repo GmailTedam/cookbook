@@ -19,9 +19,9 @@ DB_PATH = Path(__file__).parent.parent / "wildfire.db"
 DB_IMAGES_DIR = Path(__file__).parent.parent / "db_images"
 
 _RISK_COLOR: dict[str, list[int]] = {
-    "low":    [0, 180, 0, 200],
+    "low": [0, 180, 0, 200],
     "medium": [255, 165, 0, 200],
-    "high":   [220, 0, 0, 200],
+    "high": [220, 0, 0, 200],
 }
 _RISK_SCORE: dict[str, float] = {"low": 1.0, "medium": 2.0, "high": 3.0}
 _DEFAULT_COLOR = [128, 128, 128, 200]
@@ -102,7 +102,9 @@ def _time_series_charts(rows: list[dict[str, object]]) -> None:
     region_min: list[float] = []
     region_max: list[float] = []
     for date in all_dates:
-        scores_at_date = [tile_means[k][date] for k in tile_means if date in tile_means[k]]
+        scores_at_date = [
+            tile_means[k][date] for k in tile_means if date in tile_means[k]
+        ]
         if scores_at_date:
             region_avg.append(sum(scores_at_date) / len(scores_at_date))
             region_min.append(min(scores_at_date))
@@ -124,24 +126,32 @@ def _time_series_charts(rows: list[dict[str, object]]) -> None:
         fig_tiles = go.Figure()
         for tile_key, by_date in display_tiles:
             ys = [by_date.get(d) for d in all_dates]
-            mean_score = sum(v for v in ys if v is not None) / max(1, sum(1 for v in ys if v is not None))
+            mean_score = sum(v for v in ys if v is not None) / max(
+                1, sum(1 for v in ys if v is not None)
+            )
             if mean_score >= 2.5:
                 color = "red"
             elif mean_score >= 1.5:
                 color = "orange"
             else:
                 color = "green"
-            fig_tiles.add_trace(go.Scatter(
-                x=all_dates,
-                y=ys,
-                mode="lines+markers",
-                name=tile_key,
-                line={"color": color, "width": 1},
-                marker={"size": 4},
-                connectgaps=True,
-            ))
+            fig_tiles.add_trace(
+                go.Scatter(
+                    x=all_dates,
+                    y=ys,
+                    mode="lines+markers",
+                    name=tile_key,
+                    line={"color": color, "width": 1},
+                    marker={"size": 4},
+                    connectgaps=True,
+                )
+            )
         fig_tiles.update_layout(
-            yaxis={"tickvals": [1, 2, 3], "ticktext": ["low", "medium", "high"], "range": [0.5, 3.5]},
+            yaxis={
+                "tickvals": [1, 2, 3],
+                "ticktext": ["low", "medium", "high"],
+                "range": [0.5, 3.5],
+            },
             xaxis_title="Date",
             showlegend=False,
             margin={"t": 10, "b": 40, "l": 60, "r": 10},
@@ -153,26 +163,34 @@ def _time_series_charts(rows: list[dict[str, object]]) -> None:
     with col_right:
         st.caption("Region average (shaded band: min/max)")
         fig_avg = go.Figure()
-        fig_avg.add_trace(go.Scatter(
-            x=all_dates + all_dates[::-1],
-            y=region_max + region_min[::-1],
-            fill="toself",
-            fillcolor="rgba(255,165,0,0.15)",
-            line={"color": "rgba(255,255,255,0)"},
-            hoverinfo="skip",
-            showlegend=False,
-            name="band",
-        ))
-        fig_avg.add_trace(go.Scatter(
-            x=all_dates,
-            y=region_avg,
-            mode="lines+markers",
-            name="region avg",
-            line={"color": "darkorange", "width": 2},
-            marker={"size": 5},
-        ))
+        fig_avg.add_trace(
+            go.Scatter(
+                x=all_dates + all_dates[::-1],
+                y=region_max + region_min[::-1],
+                fill="toself",
+                fillcolor="rgba(255,165,0,0.15)",
+                line={"color": "rgba(255,255,255,0)"},
+                hoverinfo="skip",
+                showlegend=False,
+                name="band",
+            )
+        )
+        fig_avg.add_trace(
+            go.Scatter(
+                x=all_dates,
+                y=region_avg,
+                mode="lines+markers",
+                name="region avg",
+                line={"color": "darkorange", "width": 2},
+                marker={"size": 5},
+            )
+        )
         fig_avg.update_layout(
-            yaxis={"tickvals": [1, 2, 3], "ticktext": ["low", "medium", "high"], "range": [0.5, 3.5]},
+            yaxis={
+                "tickvals": [1, 2, 3],
+                "ticktext": ["low", "medium", "high"],
+                "range": [0.5, 3.5],
+            },
             xaxis_title="Date",
             showlegend=False,
             margin={"t": 10, "b": 40, "l": 60, "r": 10},
@@ -206,7 +224,10 @@ def main() -> None:
         model_filter = st.multiselect("Model", all_models, default=all_models)
 
         from datetime import date
-        dates = sorted(str(r["created_at"])[:10] for r in all_rows if r.get("created_at"))
+
+        dates = sorted(
+            str(r["created_at"])[:10] for r in all_rows if r.get("created_at")
+        )
         min_date = date.fromisoformat(dates[0]) if dates else date(2020, 1, 1)
         max_date = date.fromisoformat(dates[-1]) if dates else date.today()
         date_range = st.date_input(
@@ -249,21 +270,25 @@ def main() -> None:
 
         data_url = _to_data_url(str(r.get("rgb_path") or ""))
         if data_url:
-            bitmap_data.append({
-                "image": data_url,
-                "bounds": _tile_bounds(lon, lat, size_km),
-                "row_id": r["id"],
-            })
+            bitmap_data.append(
+                {
+                    "image": data_url,
+                    "bounds": _tile_bounds(lon, lat, size_km),
+                    "row_id": r["id"],
+                }
+            )
 
-        scatter_data.append({
-            "lon": lon,
-            "lat": lat,
-            "color": color,
-            "risk": risk,
-            "row_id": r["id"],
-            "timestamp": str(r.get("timestamp", "")),
-            "model": str(r.get("model", "")),
-        })
+        scatter_data.append(
+            {
+                "lon": lon,
+                "lat": lat,
+                "color": color,
+                "risk": risk,
+                "row_id": r["id"],
+                "timestamp": str(r.get("timestamp", "")),
+                "model": str(r.get("model", "")),
+            }
+        )
 
     bitmap_layer = pdk.Layer(
         "BitmapLayer",
@@ -324,10 +349,20 @@ def main() -> None:
             st.write("No SWIR image.")
 
     display_fields = [
-        "id", "lon", "lat", "timestamp", "risk_level",
-        "dry_vegetation_present", "urban_interface", "steep_terrain",
-        "water_body_present", "image_quality_limited", "model", "source",
-        "region_id", "created_at",
+        "id",
+        "lon",
+        "lat",
+        "timestamp",
+        "risk_level",
+        "dry_vegetation_present",
+        "urban_interface",
+        "steep_terrain",
+        "water_body_present",
+        "image_quality_limited",
+        "model",
+        "source",
+        "region_id",
+        "created_at",
     ]
     st.json({k: detail_row.get(k) for k in display_fields})
 

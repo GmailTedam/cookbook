@@ -56,7 +56,6 @@ import json
 import logging
 import os
 import sys
-from pathlib import Path
 from typing import Any
 
 import torch
@@ -89,10 +88,15 @@ MAX_SEQ_LENGTH = 4096
 # LoRA target modules for LFM2 architecture.
 # Includes attention projections (q/k/v/o) + MLP layers (w1/w2/w3) + special LFM layers.
 LFM2_LORA_TARGETS = [
-    "q_proj", "k_proj", "v_proj", "o_proj",  # Attention
-    "out_proj",                                 # Output projection (LFM-specific)
-    "w1", "w2", "w3",                          # MLP / MoE gates
-    "in_proj",                                  # Input projection (LFM-specific)
+    "q_proj",
+    "k_proj",
+    "v_proj",
+    "o_proj",  # Attention
+    "out_proj",  # Output projection (LFM-specific)
+    "w1",
+    "w2",
+    "w3",  # MLP / MoE gates
+    "in_proj",  # Input projection (LFM-specific)
 ]
 
 
@@ -119,8 +123,12 @@ def parse_args() -> argparse.Namespace:
         required=True,
         help="Directory to save fine-tuned model checkpoints",
     )
-    parser.add_argument("--epochs", type=int, default=3, help="Number of training epochs")
-    parser.add_argument("--batch-size", type=int, default=4, help="Per-device batch size")
+    parser.add_argument(
+        "--epochs", type=int, default=3, help="Number of training epochs"
+    )
+    parser.add_argument(
+        "--batch-size", type=int, default=4, help="Per-device batch size"
+    )
     parser.add_argument("--lr", type=float, default=1e-4, help="Learning rate")
     parser.add_argument("--warmup-ratio", type=float, default=0.1, help="Warmup ratio")
     parser.add_argument("--weight-decay", type=float, default=0.01, help="Weight decay")
@@ -131,14 +139,23 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--lora-alpha", type=int, default=128, help="LoRA alpha")
     parser.add_argument("--lora-dropout", type=float, default=0.05, help="LoRA dropout")
     parser.add_argument("--seed", type=int, default=42, help="Random seed")
-    parser.add_argument("--resume-from", type=str, default=None, help="Resume from checkpoint dir")
-    parser.add_argument("--eval-steps", type=int, default=50, help="Evaluate every N steps")
-    parser.add_argument("--save-steps", type=int, default=50, help="Save checkpoint every N steps")
+    parser.add_argument(
+        "--resume-from", type=str, default=None, help="Resume from checkpoint dir"
+    )
+    parser.add_argument(
+        "--eval-steps", type=int, default=50, help="Evaluate every N steps"
+    )
+    parser.add_argument(
+        "--save-steps", type=int, default=50, help="Save checkpoint every N steps"
+    )
     parser.add_argument(
         "--early-stopping-patience", type=int, default=3, help="Early stopping patience"
     )
     parser.add_argument(
-        "--gradient-accumulation-steps", type=int, default=8, help="Gradient accumulation steps"
+        "--gradient-accumulation-steps",
+        type=int,
+        default=8,
+        help="Gradient accumulation steps",
     )
     return parser.parse_args()
 
@@ -211,11 +228,16 @@ def main() -> None:
     logger.info("Output dir: %s", args.output_dir)
     logger.info(
         "LoRA: r=%d, alpha=%d, dropout=%.2f",
-        args.lora_r, args.lora_alpha, args.lora_dropout,
+        args.lora_r,
+        args.lora_alpha,
+        args.lora_dropout,
     )
     logger.info(
         "Training: epochs=%d, batch=%d, grad_accum=%d, lr=%s",
-        args.epochs, args.batch_size, args.gradient_accumulation_steps, args.lr,
+        args.epochs,
+        args.batch_size,
+        args.gradient_accumulation_steps,
+        args.lr,
     )
 
     # Verify GPU
@@ -318,25 +340,21 @@ def main() -> None:
     # CRITICAL: packing=False — LFM2 architecture breaks with packing enabled
     training_args = SFTConfig(
         output_dir=args.output_dir,
-
         # Epochs & batch size
         num_train_epochs=args.epochs,
         per_device_train_batch_size=args.batch_size,
         per_device_eval_batch_size=args.batch_size,
         gradient_accumulation_steps=args.gradient_accumulation_steps,
-
         # Learning rate schedule
         learning_rate=args.lr,
         lr_scheduler_type="cosine",
         warmup_ratio=args.warmup_ratio,
         weight_decay=args.weight_decay,
-
         # Precision (BF16 preferred on H100/A100, FP16 fallback)
         bf16=torch.cuda.is_bf16_supported(),
         fp16=not torch.cuda.is_bf16_supported(),
         optim="adamw_torch_fused",
         max_grad_norm=1.0,
-
         # Evaluation & saving
         eval_strategy="steps",
         eval_steps=args.eval_steps,
@@ -346,21 +364,17 @@ def main() -> None:
         load_best_model_at_end=True,
         metric_for_best_model="eval_loss",
         greater_is_better=False,
-
         # Logging
         logging_steps=10,
         logging_first_step=True,
         report_to="none",
-
         # Data
         dataloader_num_workers=4,
         remove_unused_columns=True,
-
         # SFT-specific — NO PACKING (critical for LFM2 architecture)
         max_length=args.max_seq_length,
         packing=False,
         dataset_text_field="text",
-
         # Reproducibility
         seed=args.seed,
         data_seed=args.seed,
@@ -434,10 +448,14 @@ def main() -> None:
 
     logger.info("Training complete! Merged model saved to %s", best_dir)
     logger.info("Next steps:")
-    logger.info("  1. Convert to GGUF: python llama.cpp/convert_hf_to_gguf.py %s", best_dir)
+    logger.info(
+        "  1. Convert to GGUF: python llama.cpp/convert_hf_to_gguf.py %s", best_dir
+    )
     logger.info("  2. Quantize: llama-quantize <F16.gguf> <Q8_0.gguf> Q8_0")
     logger.info("  3. Copy to _models/: cp <Q8_0.gguf> ~/Projects/localCoWork/_models/")
-    logger.info("  4. Benchmark: npx tsx benchmark-lfm.ts --endpoint <new-model-endpoint>")
+    logger.info(
+        "  4. Benchmark: npx tsx benchmark-lfm.ts --endpoint <new-model-endpoint>"
+    )
 
 
 if __name__ == "__main__":

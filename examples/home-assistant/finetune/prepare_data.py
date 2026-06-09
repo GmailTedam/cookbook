@@ -19,7 +19,9 @@ from datasets import Dataset, DatasetDict
 REPO_ID_LFM2 = "Paulescu/home-assistant-sft"
 SEED = 42
 
-SFT_DATA_PATH = Path(__file__).parent.parent / "benchmark" / "datasets" / "sft_data.jsonl"
+SFT_DATA_PATH = (
+    Path(__file__).parent.parent / "benchmark" / "datasets" / "sft_data.jsonl"
+)
 
 OUTPUT_DIR = Path(__file__).parent / "data"
 
@@ -56,7 +58,9 @@ def convert_messages(messages: list[dict]) -> list[dict]:
         converted = convert_assistant_message(msg)
         result.append(converted)
         # leap-finetune requires a role='tool' response after every tool call
-        if converted.get("role") == "assistant" and "<|tool_call_start|>" in (converted.get("content") or ""):
+        if converted.get("role") == "assistant" and "<|tool_call_start|>" in (
+            converted.get("content") or ""
+        ):
             result.append({"role": "tool", "content": "OK"})
     return result
 
@@ -91,7 +95,9 @@ def stratified_split(
         n_train = round(len(items) * train_ratio)
         train.extend(items[:n_train])
         eval_.extend(items[n_train:])
-        print(f"  {cap}: {len(items)} total -> {n_train} train / {len(items) - n_train} eval")
+        print(
+            f"  {cap}: {len(items)} total -> {n_train} train / {len(items) - n_train} eval"
+        )
 
     return train, eval_
 

@@ -12,10 +12,11 @@ Tasks 4-6:  medium — multi-step chains, requires reading the transcript
 Tasks 7-10: hard   — full agentic pipeline, judgment calls (unassigned
                        owners, date defaulting, targeted emails, dependencies)
 """
+
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import date, timedelta
 from pathlib import Path
 from typing import Callable
@@ -24,13 +25,14 @@ from typing import Callable
 @dataclass
 class Task:
     id: int
-    difficulty: str          # "easy" | "medium" | "hard"
+    difficulty: str  # "easy" | "medium" | "hard"
     name: str
     prompt: str
     verifier: Callable[[str, Path], bool]
 
 
 # ── Data helpers used by verifiers ───────────────────────────────────────────
+
 
 def _tasks(data_dir: Path) -> list[dict]:
     p = data_dir / "tasks.json"
@@ -50,9 +52,7 @@ def _email_log(data_dir: Path) -> str:
 # ── Task definitions ──────────────────────────────────────────────────────────
 
 TASKS: list[Task] = [
-
     # ── Easy: single tool, given inputs ──────────────────────────────────────
-
     Task(
         id=1,
         difficulty="easy",
@@ -62,12 +62,13 @@ TASKS: list[Task] = [
             "and list all the attendees mentioned in the header."
         ),
         verifier=lambda stdout, d: (
-            sum(name in stdout for name in [
-                "Alice", "Bob", "Carol", "David", "Emma", "Frank", "Henry"
-            ]) >= 5
+            sum(
+                name in stdout
+                for name in ["Alice", "Bob", "Carol", "David", "Emma", "Frank", "Henry"]
+            )
+            >= 5
         ),
     ),
-
     Task(
         id=2,
         difficulty="easy",
@@ -77,11 +78,9 @@ TASKS: list[Task] = [
             "and tell me his email address and role."
         ),
         verifier=lambda stdout, d: (
-            "henry@acme.com" in stdout
-            and "frontend" in stdout.lower()
+            "henry@acme.com" in stdout and "frontend" in stdout.lower()
         ),
     ),
-
     Task(
         id=3,
         difficulty="easy",
@@ -99,9 +98,7 @@ TASKS: list[Task] = [
             and any("login" in t.get("title", "").lower() for t in _tasks(d))
         ),
     ),
-
     # ── Medium: multi-step chains ─────────────────────────────────────────────
-
     Task(
         id=4,
         difficulty="medium",
@@ -115,7 +112,6 @@ TASKS: list[Task] = [
             for email in ["alice@acme.com", "bob@acme.com", "emma@acme.com"]
         ),
     ),
-
     Task(
         id=5,
         difficulty="medium",
@@ -143,7 +139,6 @@ TASKS: list[Task] = [
             and any("test" in t.get("title", "").lower() for t in _tasks(d))
         ),
     ),
-
     Task(
         id=6,
         difficulty="medium",
@@ -161,9 +156,7 @@ TASKS: list[Task] = [
             and "action" in _summary(d, "sprint-planning.md").lower()
         ),
     ),
-
     # ── Hard: full pipeline, judgment calls ───────────────────────────────────
-
     Task(
         id=7,
         difficulty="hard",
@@ -181,7 +174,6 @@ TASKS: list[Task] = [
             and "bob@acme.com" in _email_log(d)
         ),
     ),
-
     Task(
         id=8,
         difficulty="hard",
@@ -195,14 +187,10 @@ TASKS: list[Task] = [
         ),
         verifier=lambda stdout, d: (
             len(_tasks(d)) >= 5
-            and any(
-                "unassigned" in t.get("owner", "").lower()
-                for t in _tasks(d)
-            )
+            and any("unassigned" in t.get("owner", "").lower() for t in _tasks(d))
             and bool(_summary(d, "meeting-recap.md"))
         ),
     ),
-
     Task(
         id=9,
         difficulty="hard",
@@ -224,7 +212,6 @@ TASKS: list[Task] = [
             )
         ),
     ),
-
     Task(
         id=10,
         difficulty="hard",

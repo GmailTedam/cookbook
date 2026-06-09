@@ -30,9 +30,7 @@ class PatternRule:
 
 
 # Email addresses: user@domain.tld
-_EMAIL_PATTERN = re.compile(
-    r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"
-)
+_EMAIL_PATTERN = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
 
 # File paths: /absolute/path or ~/home-relative or C:\windows\path
 _FILE_PATH_PATTERN = re.compile(
@@ -42,8 +40,8 @@ _FILE_PATH_PATTERN = re.compile(
 # Dates and times: YYYY-MM-DD, MM/DD/YYYY, HH:MM, "Jan 15", "March 3rd"
 _DATE_TIME_PATTERN = re.compile(
     r"\b(?:"
-    r"\d{4}-\d{2}-\d{2}"             # ISO date
-    r"|\d{1,2}/\d{1,2}/\d{2,4}"     # US date
+    r"\d{4}-\d{2}-\d{2}"  # ISO date
+    r"|\d{1,2}/\d{1,2}/\d{2,4}"  # US date
     r"|\d{1,2}:\d{2}\s*(?:AM|PM|am|pm)?"  # Time
     r"|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2}"  # Month Day
     r")\b"
@@ -56,14 +54,10 @@ _TODO_PATTERN = re.compile(
 )
 
 # URLs: http(s)://... or www....
-_URL_PATTERN = re.compile(
-    r"\bhttps?://[^\s<>\"']+|www\.[^\s<>\"']+"
-)
+_URL_PATTERN = re.compile(r"\bhttps?://[^\s<>\"']+|www\.[^\s<>\"']+")
 
 # Table-like data: lines with multiple delimiter-separated columns
-_TABLE_PATTERN = re.compile(
-    r"(?:^|\n)(?:[^\n|,\t]*[|,\t]){2,}[^\n]*(?:\n|$)"
-)
+_TABLE_PATTERN = re.compile(r"(?:^|\n)(?:[^\n|,\t]*[|,\t]){2,}[^\n]*(?:\n|$)")
 
 
 # Ordered list of rules — checked in priority order
@@ -189,7 +183,8 @@ def classify_with_elements(
                     ActionSuggestion(
                         action=rule.action,
                         description=rule.description,
-                        confidence=rule.confidence * 0.9,  # slightly lower for element-only
+                        confidence=rule.confidence
+                        * 0.9,  # slightly lower for element-only
                         tool_chain=rule.tool_chain,
                     )
                 )

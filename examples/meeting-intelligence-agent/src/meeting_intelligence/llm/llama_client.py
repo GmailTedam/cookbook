@@ -29,11 +29,13 @@ class LlamaClient:
                 blocks = msg["content"]
                 if blocks and blocks[0].get("type") == "tool_result":
                     for block in blocks:
-                        translated.append({
-                            "role": "tool",
-                            "tool_call_id": block["tool_use_id"],
-                            "content": block["content"],
-                        })
+                        translated.append(
+                            {
+                                "role": "tool",
+                                "tool_call_id": block["tool_use_id"],
+                                "content": block["content"],
+                            }
+                        )
                     continue
                 # Assistant message with content blocks -> extract text + tool_calls
                 if blocks and blocks[0].get("type") in ("text", "tool_use"):
@@ -50,7 +52,10 @@ class LlamaClient:
                         for b in blocks
                         if b["type"] == "tool_use"
                     ]
-                    openai_msg: dict = {"role": "assistant", "content": " ".join(text_parts) or None}
+                    openai_msg: dict = {
+                        "role": "assistant",
+                        "content": " ".join(text_parts) or None,
+                    }
                     if tool_calls:
                         openai_msg["tool_calls"] = tool_calls
                     translated.append(openai_msg)
@@ -86,12 +91,14 @@ class LlamaClient:
             content.append({"type": "text", "text": msg.content})
         if msg.tool_calls:
             for tc in msg.tool_calls:
-                content.append({
-                    "type": "tool_use",
-                    "id": tc.id,
-                    "name": tc.function.name,
-                    "input": json.loads(tc.function.arguments),
-                })
+                content.append(
+                    {
+                        "type": "tool_use",
+                        "id": tc.id,
+                        "name": tc.function.name,
+                        "input": json.loads(tc.function.arguments),
+                    }
+                )
 
         stop_reason = "tool_use" if msg.tool_calls else "end_turn"
 

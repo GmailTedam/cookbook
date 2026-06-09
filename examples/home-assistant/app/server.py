@@ -51,12 +51,13 @@ conversation_history: list[dict] = []
 active_backend: str = "local"
 
 llama_proc: subprocess.Popen | None = None
-llama_status: str = "idle"          # idle | starting | ready | error
+llama_status: str = "idle"  # idle | starting | ready | error
 llama_active_model_id: str | None = None
 llama_error: str | None = None
 
 
 # ── Background thread helper ───────────────────────────────────────────────────
+
 
 def _start_llama_server_bg(model: dict) -> None:
     global llama_proc, llama_status, llama_active_model_id, llama_error, active_backend
@@ -75,15 +76,22 @@ def _start_llama_server_bg(model: dict) -> None:
 
     cmd = [
         "llama-server",
-        "--hf-repo", model["hf_repo"],
-        "--hf-file", model["hf_file"],
-        "--port", "8080",
-        "--ctx-size", "4096",
-        "--n-gpu-layers", "99",
+        "--hf-repo",
+        model["hf_repo"],
+        "--hf-file",
+        model["hf_file"],
+        "--port",
+        "8080",
+        "--ctx-size",
+        "4096",
+        "--n-gpu-layers",
+        "99",
     ]
 
     try:
-        llama_proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        llama_proc = subprocess.Popen(
+            cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+        )
     except Exception as e:
         llama_status = "error"
         llama_error = str(e)
@@ -105,6 +113,7 @@ def _start_llama_server_bg(model: dict) -> None:
 
 # ── Lifespan ───────────────────────────────────────────────────────────────────
 
+
 @asynccontextmanager
 async def lifespan(app_: FastAPI):
     yield
@@ -124,6 +133,7 @@ app.mount("/assets", StaticFiles(directory="assets"), name="assets")
 
 
 # ── Existing endpoints ─────────────────────────────────────────────────────────
+
 
 @app.get("/")
 def serve_index():
@@ -175,6 +185,7 @@ def reset():
 
 # ── Local model endpoints ──────────────────────────────────────────────────────
 
+
 @app.get("/local-models")
 def get_local_models():
     return JSONResponse(LOCAL_MODELS)
@@ -182,11 +193,13 @@ def get_local_models():
 
 @app.get("/local-model-status")
 def get_local_model_status():
-    return JSONResponse({
-        "status": llama_status,
-        "model_id": llama_active_model_id,
-        "error": llama_error,
-    })
+    return JSONResponse(
+        {
+            "status": llama_status,
+            "model_id": llama_active_model_id,
+            "error": llama_error,
+        }
+    )
 
 
 class LocalModelRequest(BaseModel):
@@ -220,6 +233,7 @@ def stop_local_model():
 
 # ── Chat endpoint ──────────────────────────────────────────────────────────────
 
+
 class ChatRequest(BaseModel):
     message: str
 
@@ -240,11 +254,18 @@ def chat(req: ChatRequest):
         events.append({"name": name, "args": args, "result": result})
 
     try:
-        text = run_agent(req.message, history=conversation_history, backend=active_backend, on_tool_call=on_tool_call)
+        text = run_agent(
+            req.message,
+            history=conversation_history,
+            backend=active_backend,
+            on_tool_call=on_tool_call,
+        )
     except Exception as e:
-        return JSONResponse({"text": f"Error: {e}", "tool_calls": events}, status_code=500)
+        return JSONResponse(
+            {"text": f"Error: {e}", "tool_calls": events}, status_code=500
+        )
 
-    conversation_history.append({"role": "user",      "content": req.message})
+    conversation_history.append({"role": "user", "content": req.message})
     conversation_history.append({"role": "assistant", "content": text})
 
     return JSONResponse({"text": text, "tool_calls": events})

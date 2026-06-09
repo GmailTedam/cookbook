@@ -79,7 +79,9 @@ def _extract_runner_zip(snapshot_dir: Path, plat: str) -> Path:
     return binary
 
 
-def download_artifacts(model_repo: str, quant: str) -> tuple[Path, Path, Path, Path, Path]:
+def download_artifacts(
+    model_repo: str, quant: str
+) -> tuple[Path, Path, Path, Path, Path]:
     """Snapshot-download the GGUF repo, unzip the runner, locate the four GGUFs.
 
     Pulls only the files needed for this run (the four GGUFs at the chosen
@@ -98,7 +100,9 @@ def download_artifacts(model_repo: str, quant: str) -> tuple[Path, Path, Path, P
         f"runners/llama-liquid-audio-{plat}.zip",
     ]
     print(f"Downloading {model_repo} (quant={quant}, platform={plat}) ...", flush=True)
-    snapshot_dir = Path(snapshot_download(repo_id=model_repo, allow_patterns=allow_patterns))
+    snapshot_dir = Path(
+        snapshot_download(repo_id=model_repo, allow_patterns=allow_patterns)
+    )
     binary = _extract_runner_zip(snapshot_dir, plat)
 
     model_path = snapshot_dir / f"{model_stem}-{quant}.gguf"
@@ -129,11 +133,16 @@ def _start_subprocess(
 ) -> subprocess.Popen[bytes]:
     cmd = [
         str(binary),
-        "-m", str(model),
-        "-mm", str(mmproj),
-        "-mv", str(vocoder),
-        "--tts-speaker-file", str(tokenizer),
-        "--port", str(port),
+        "-m",
+        str(model),
+        "-mm",
+        str(mmproj),
+        "-mv",
+        str(vocoder),
+        "--tts-speaker-file",
+        str(tokenizer),
+        "--port",
+        str(port),
     ]
     print(f"Starting server on :{port}", flush=True)
     kwargs: dict[str, Any] = {}

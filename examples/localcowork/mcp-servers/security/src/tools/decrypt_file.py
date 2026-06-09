@@ -57,7 +57,9 @@ class DecryptFile(MCPTool[Params, Result]):
         if not encrypted_path.exists():
             raise MCPError(ErrorCodes.FILE_NOT_FOUND, f"File not found: {params.path}")
         if not encrypted_path.is_file():
-            raise MCPError(ErrorCodes.INVALID_PARAMS, f"Path is not a file: {params.path}")
+            raise MCPError(
+                ErrorCodes.INVALID_PARAMS, f"Path is not a file: {params.path}"
+            )
 
         # Locate key file
         key_path = _find_key_file(params.path)
@@ -72,7 +74,9 @@ class DecryptFile(MCPTool[Params, Result]):
         try:
             key = Path(key_path).read_bytes()
         except (OSError, PermissionError) as e:
-            raise MCPError(ErrorCodes.INTERNAL_ERROR, f"Failed to read key file: {e}") from e
+            raise MCPError(
+                ErrorCodes.INTERNAL_ERROR, f"Failed to read key file: {e}"
+            ) from e
 
         try:
             ciphertext = encrypted_path.read_bytes()

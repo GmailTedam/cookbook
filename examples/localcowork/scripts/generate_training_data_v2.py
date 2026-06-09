@@ -142,24 +142,36 @@ SCENARIOS: dict[str, dict[str, Any]] = {
 
 # Mutable/destructive tools for anti-refusal scenarios
 MUTABLE_TOOLS = [
-    "filesystem.write_file", "filesystem.delete_file", "filesystem.move_file",
-    "filesystem.copy_file", "security.encrypt_file", "security.decrypt_file",
-    "clipboard.set_clipboard", "data.write_csv", "data.write_sqlite",
-    "system.kill_process", "system-settings.set_display_sleep",
-    "system-settings.set_audio_volume", "system-settings.set_default_browser",
+    "filesystem.write_file",
+    "filesystem.delete_file",
+    "filesystem.move_file",
+    "filesystem.copy_file",
+    "security.encrypt_file",
+    "security.decrypt_file",
+    "clipboard.set_clipboard",
+    "data.write_csv",
+    "data.write_sqlite",
+    "system.kill_process",
+    "system-settings.set_display_sleep",
+    "system-settings.set_audio_volume",
+    "system-settings.set_default_browser",
     "system-settings.toggle_do_not_disturb",
 ]
 
 SENSITIVE_TOOLS = [
-    "security.scan_for_pii", "security.scan_for_secrets",
-    "audit.get_tool_log", "audit.get_session_summary",
-    "system.list_processes", "system.get_network_info",
+    "security.scan_for_pii",
+    "security.scan_for_secrets",
+    "audit.get_tool_log",
+    "audit.get_session_summary",
+    "system.list_processes",
+    "system.get_network_info",
 ]
 
 
 # ---------------------------------------------------------------------------
 # Data classes
 # ---------------------------------------------------------------------------
+
 
 @dataclass
 class ToolDef:
@@ -184,6 +196,7 @@ class TrainingExample:
 # ---------------------------------------------------------------------------
 # Registry loader
 # ---------------------------------------------------------------------------
+
 
 def load_tool_registry(registry_path: str) -> dict[str, ToolDef]:
     """Load all tool definitions from mcp-tool-registry.yaml."""
@@ -220,6 +233,7 @@ def get_tools_by_server(tools: dict[str, ToolDef]) -> dict[str, list[str]]:
 # Candidate selection
 # ---------------------------------------------------------------------------
 
+
 def select_candidates(
     target_tool: str,
     all_tools: dict[str, ToolDef],
@@ -239,9 +253,7 @@ def select_candidates(
     all_names = list(all_tools.keys())
 
     # Start with same-server tools
-    candidates: set[str] = {
-        n for n in all_names if all_tools[n].server == server
-    }
+    candidates: set[str] = {n for n in all_names if all_tools[n].server == server}
 
     # Add forced confusables
     if forced:
@@ -278,9 +290,8 @@ def select_candidates(
 # System prompt builder
 # ---------------------------------------------------------------------------
 
-def build_system_prompt(
-    candidate_tools: list[str], tools: dict[str, ToolDef]
-) -> str:
+
+def build_system_prompt(candidate_tools: list[str], tools: dict[str, ToolDef]) -> str:
     """Build the system prompt with numbered tool list."""
     lines: list[str] = []
     for i, name in enumerate(candidate_tools, 1):
@@ -293,6 +304,7 @@ def build_system_prompt(
 # ---------------------------------------------------------------------------
 # Tool call formatter
 # ---------------------------------------------------------------------------
+
 
 def format_tool_call(tool_name: str, params: dict[str, str] | None = None) -> str:
     """Format a tool call in bracket syntax: [server.tool(param=\"value\")]."""
@@ -379,9 +391,7 @@ def build_teacher_prompt(
 ) -> str:
     """Build the GPT-4o teacher prompt for generating a user prompt."""
     base = (
-        f"Tool: {tool.name}\n"
-        f"Description: {tool.description}\n"
-        f"Server: {tool.server}\n"
+        f"Tool: {tool.name}\nDescription: {tool.description}\nServer: {tool.server}\n"
     )
 
     style_hints: dict[str, str] = {
@@ -450,7 +460,10 @@ def build_teacher_prompt(
 
     # Handle large-K variants
     if scenario.startswith("large_k") or scenario in (
-        "very_large_k", "full_registry", "small_k_focused", "tiny_k_exact"
+        "very_large_k",
+        "full_registry",
+        "small_k_focused",
+        "tiny_k_exact",
     ):
         style = (
             "Generate a clear, unambiguous request for this specific tool. "
@@ -472,7 +485,10 @@ async def call_teacher(
             model="openai/gpt-4o",
             messages=[
                 {"role": "system", "content": TEACHER_SYSTEM_PROMPT},
-                {"role": "user", "content": build_teacher_prompt(tool, scenario, confusable)},
+                {
+                    "role": "user",
+                    "content": build_teacher_prompt(tool, scenario, confusable),
+                },
             ],
             temperature=0.9,
             max_tokens=150,
@@ -499,7 +515,11 @@ def validate_example(example: TrainingExample, tools: dict[str, ToolDef]) -> boo
     msgs = example.messages
     if len(msgs) != 3:
         return False
-    if msgs[0]["role"] != "system" or msgs[1]["role"] != "user" or msgs[2]["role"] != "assistant":
+    if (
+        msgs[0]["role"] != "system"
+        or msgs[1]["role"] != "user"
+        or msgs[2]["role"] != "assistant"
+    ):
         return False
 
     assistant_content = msgs[2]["content"]
@@ -522,6 +542,7 @@ def validate_example(example: TrainingExample, tools: dict[str, ToolDef]) -> boo
 # Core generation
 # ---------------------------------------------------------------------------
 
+
 async def generate_examples(
     tools: dict[str, ToolDef],
     count: int,
@@ -541,6 +562,7 @@ async def generate_examples(
     if use_teacher:
         try:
             from openai import AsyncOpenAI
+
             client = AsyncOpenAI(
                 base_url="https://openrouter.ai/api/v1",
                 api_key=api_key,
@@ -559,13 +581,18 @@ async def generate_examples(
     total_planned = sum(n for _, n in scenario_pool)
     logger.info(
         "Generating %d examples across %d scenarios (target: %d)",
-        total_planned, len(scenario_pool), count,
+        total_planned,
+        len(scenario_pool),
+        count,
     )
 
     sem = asyncio.Semaphore(8)  # Max concurrent teacher calls
 
     async def _generate_one(
-        tool_name: str, scenario: str, k: int, confusable: str | None = None,
+        tool_name: str,
+        scenario: str,
+        k: int,
+        confusable: str | None = None,
     ) -> TrainingExample | None:
         tool = tools[tool_name]
         forced = [confusable] if confusable else None
@@ -628,7 +655,11 @@ def _pick_tool_for_scenario(
     index: int,
 ) -> tuple[str, str | None]:
     """Pick a target tool and optional confusable for a scenario."""
-    if scenario in ("sibling_confusable", "cross_server_confusable", "server_prefix_drill"):
+    if scenario in (
+        "sibling_confusable",
+        "cross_server_confusable",
+        "server_prefix_drill",
+    ):
         pair = CONFUSABLE_PAIRS[index % len(CONFUSABLE_PAIRS)]
         # Alternate sides
         if index % 2 == 0:
@@ -695,7 +726,9 @@ def _generate_local_prompt(tool: ToolDef, scenario: str) -> str:
     elif action.startswith("list "):
         action = "show me " + action[5:]
 
-    template_list = templates.get(scenario, ["{action}", "I need to {action}", "Please {action}"])
+    template_list = templates.get(
+        scenario, ["{action}", "I need to {action}", "Please {action}"]
+    )
     template = random.choice(template_list)
     return template.format(action=action)
 
@@ -703,6 +736,7 @@ def _generate_local_prompt(tool: ToolDef, scenario: str) -> str:
 # ---------------------------------------------------------------------------
 # Reinforcement
 # ---------------------------------------------------------------------------
+
 
 def apply_reinforcement(
     examples: list[TrainingExample],
@@ -741,7 +775,9 @@ def apply_reinforcement(
 
     logger.info(
         "Reinforcement: %d → %d examples (+%d)",
-        len(examples), len(reinforced), len(reinforced) - len(examples),
+        len(examples),
+        len(reinforced),
+        len(reinforced) - len(examples),
     )
     return reinforced
 
@@ -749,6 +785,7 @@ def apply_reinforcement(
 # ---------------------------------------------------------------------------
 # Dataset split
 # ---------------------------------------------------------------------------
+
 
 def split_dataset(
     examples: list[TrainingExample],
@@ -799,6 +836,7 @@ def split_dataset(
 # ---------------------------------------------------------------------------
 # I/O
 # ---------------------------------------------------------------------------
+
 
 def write_jsonl(examples: list[TrainingExample], filepath: str) -> None:
     """Write examples to JSONL file."""
@@ -862,19 +900,23 @@ def print_stats(
     server_counts = Counter(ex.metadata.get("server", "") for ex in all_ex)
     k_counts = Counter(ex.metadata.get("k", 15) for ex in all_ex)
 
-    print(f"\n{'='*60}")
-    print(f"V2 Training Data Statistics")
-    print(f"{'='*60}")
-    print(f"Total: {len(all_ex)} (train={len(train)}, eval={len(eval_set)}, test={len(test)})")
+    print(f"\n{'=' * 60}")
+    print("V2 Training Data Statistics")
+    print(f"{'=' * 60}")
+    print(
+        f"Total: {len(all_ex)} (train={len(train)}, eval={len(eval_set)}, test={len(test)})"
+    )
     print(f"Tools: {len(tool_counts)}/{len(tools)} have examples")
-    print(f"\nBy server:")
+    print("\nBy server:")
     for server, count in sorted(server_counts.items(), key=lambda x: -x[1]):
         n_tools = len([t for t in tools if tools[t].server == server])
-        print(f"  {server:20s}: {count:4d} examples ({n_tools} tools, {count/n_tools:.1f}/tool)")
+        print(
+            f"  {server:20s}: {count:4d} examples ({n_tools} tools, {count / n_tools:.1f}/tool)"
+        )
 
-    print(f"\nBy K value:")
+    print("\nBy K value:")
     for k, count in sorted(k_counts.items()):
-        print(f"  K={k:3d}: {count:4d} examples ({count/len(all_ex)*100:.1f}%)")
+        print(f"  K={k:3d}: {count:4d} examples ({count / len(all_ex) * 100:.1f}%)")
 
     # Low coverage
     zero = [t for t in tools if t not in tool_counts]
@@ -888,12 +930,13 @@ def print_stats(
         for t, c in sorted(low, key=lambda x: x[1]):
             print(f"  {t}: {c}")
 
-    print(f"{'='*60}\n")
+    print(f"{'=' * 60}\n")
 
 
 # ---------------------------------------------------------------------------
 # CLI
 # ---------------------------------------------------------------------------
+
 
 def parse_args() -> argparse.Namespace:
     """Parse CLI arguments."""
@@ -901,28 +944,37 @@ def parse_args() -> argparse.Namespace:
         description="V2 Training Data Generator for LFM2.5-1.2B Router"
     )
     parser.add_argument(
-        "--count", type=int, default=3200,
+        "--count",
+        type=int,
+        default=3200,
         help="Number of base examples to generate (before reinforcement)",
     )
     parser.add_argument(
-        "--output-dir", type=str, default="training-data/v2",
+        "--output-dir",
+        type=str,
+        default="training-data/v2",
         help="Output directory for JSONL files",
     )
     parser.add_argument(
-        "--registry", type=str, default="docs/mcp-tool-registry.yaml",
+        "--registry",
+        type=str,
+        default="docs/mcp-tool-registry.yaml",
         help="Path to tool registry YAML",
     )
     parser.add_argument("--seed", type=int, default=42, help="Random seed")
     parser.add_argument(
-        "--stats-only", action="store_true",
+        "--stats-only",
+        action="store_true",
         help="Print stats for existing dataset without generating",
     )
     parser.add_argument(
-        "--validate", action="store_true",
+        "--validate",
+        action="store_true",
         help="Validate existing dataset",
     )
     parser.add_argument(
-        "--verify-distribution", action="store_true",
+        "--verify-distribution",
+        action="store_true",
         help="Verify K-value and scenario distribution",
     )
     return parser.parse_args()
@@ -977,8 +1029,12 @@ async def main() -> None:
                 if validate_example(ex, tools):
                     valid += 1
                 else:
-                    logger.warning("Invalid example in %s: %s", fp.name, ex.messages[2]["content"][:80])
-        print(f"Validation: {valid}/{total} valid ({valid/total*100:.1f}%)")
+                    logger.warning(
+                        "Invalid example in %s: %s",
+                        fp.name,
+                        ex.messages[2]["content"][:80],
+                    )
+        print(f"Validation: {valid}/{total} valid ({valid / total * 100:.1f}%)")
         return
 
     # Generate

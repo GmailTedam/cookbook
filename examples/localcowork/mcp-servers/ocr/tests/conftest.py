@@ -44,12 +44,14 @@ validation = _load_shared_module("validation", "validation.py")
 @pytest.fixture(autouse=True)
 def _setup_sandbox() -> None:
     """Initialize sandbox with temp dirs for all tests."""
-    validation.init_sandbox([  # type: ignore[attr-defined]
-        tempfile.gettempdir(),
-        "/private/var/folders",
-        "/private/tmp",
-        "/tmp",
-    ])
+    validation.init_sandbox(
+        [  # type: ignore[attr-defined]
+            tempfile.gettempdir(),
+            "/private/var/folders",
+            "/private/tmp",
+            "/tmp",
+        ]
+    )
 
 
 @pytest.fixture()

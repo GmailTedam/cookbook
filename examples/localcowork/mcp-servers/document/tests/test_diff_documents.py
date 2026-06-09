@@ -33,10 +33,14 @@ async def test_diff_paragraph_level(tool: DiffDocuments, tmp_dir: Path) -> None:
     file_a = tmp_dir / "a.txt"
     file_b = tmp_dir / "b.txt"
     file_a.write_text("First paragraph.\n\nSecond paragraph.", encoding="utf-8")
-    file_b.write_text("First paragraph.\n\nModified paragraph.\n\nNew paragraph.", encoding="utf-8")
+    file_b.write_text(
+        "First paragraph.\n\nModified paragraph.\n\nNew paragraph.", encoding="utf-8"
+    )
 
     result = await tool.execute(
-        tool.get_params_model()(path_a=str(file_a), path_b=str(file_b), granularity="paragraph")
+        tool.get_params_model()(
+            path_a=str(file_a), path_b=str(file_b), granularity="paragraph"
+        )
     )
 
     assert result.success is True
@@ -53,7 +57,9 @@ async def test_diff_word_level(tool: DiffDocuments, tmp_dir: Path) -> None:
     file_b.write_text("the slow brown fox", encoding="utf-8")
 
     result = await tool.execute(
-        tool.get_params_model()(path_a=str(file_a), path_b=str(file_b), granularity="word")
+        tool.get_params_model()(
+            path_a=str(file_a), path_b=str(file_b), granularity="word"
+        )
     )
 
     assert result.success is True
@@ -76,7 +82,9 @@ async def test_diff_file_not_found(tool: DiffDocuments, tmp_dir: Path) -> None:
     with pytest.raises(MCPError, match="File not found"):
         await tool.execute(
             tool.get_params_model()(
-                path_a=str(real_file), path_b=str(tmp_dir / "missing.txt"), granularity="paragraph"
+                path_a=str(real_file),
+                path_b=str(tmp_dir / "missing.txt"),
+                granularity="paragraph",
             )
         )
 

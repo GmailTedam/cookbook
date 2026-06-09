@@ -160,7 +160,9 @@ def main() -> None:
     api = HfApi()
 
     print(f"Creating repo: {args.repo} ...")
-    api.create_repo(repo_id=args.repo, repo_type="model", private=args.private, exist_ok=True)
+    api.create_repo(
+        repo_id=args.repo, repo_type="model", private=args.private, exist_ok=True
+    )
 
     print(f"Uploading backbone: {backbone.name} ...")
     api.upload_file(

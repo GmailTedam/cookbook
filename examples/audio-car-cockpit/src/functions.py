@@ -45,7 +45,9 @@ def create_functions_router(manager: ConnectionManager) -> APIRouter:
             query: Search string to match against function names (case-insensitive)
         """
         if not manager.active_connections:
-            print("\n[DEBUG] No active connections. Please open the UI in a browser first.\n")
+            print(
+                "\n[DEBUG] No active connections. Please open the UI in a browser first.\n"
+            )
             return JSONResponse(
                 status_code=503,
                 content={
@@ -58,7 +60,9 @@ def create_functions_router(manager: ConnectionManager) -> APIRouter:
 
         try:
             # Fetch all functions from the frontend
-            all_functions = await manager.send_rpc_request(ws, "system.getFunctions", {})
+            all_functions = await manager.send_rpc_request(
+                ws, "system.getFunctions", {}
+            )
 
             # Filter functions whose name contains the query (case-insensitive)
             query_lower = query.lower()

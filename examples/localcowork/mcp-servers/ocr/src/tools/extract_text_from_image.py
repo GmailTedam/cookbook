@@ -79,7 +79,8 @@ class ExtractTextFromImage(MCPTool[Params, Result]):
         try:
             text, confidence = await _ocr_with_vision_model(params.path)
             return MCPResult(
-                success=True, data=Result(text=text, confidence=confidence, engine="lfm_vision")
+                success=True,
+                data=Result(text=text, confidence=confidence, engine="lfm_vision"),
             )
         except ImportError as exc:
             missing_packages.append(f"aiohttp ({exc})")
@@ -90,7 +91,8 @@ class ExtractTextFromImage(MCPTool[Params, Result]):
         try:
             text, confidence = _ocr_with_tesseract(params.path, params.language)
             return MCPResult(
-                success=True, data=Result(text=text, confidence=confidence, engine="tesseract")
+                success=True,
+                data=Result(text=text, confidence=confidence, engine="tesseract"),
             )
         except ImportError as exc:
             missing_packages.append(f"pytesseract ({exc})")
@@ -173,10 +175,14 @@ async def _ocr_with_vision_model(path: str) -> tuple[str, float]:
 
     try:
         async with aiohttp.ClientSession() as session:
-            async with session.post(url, json=payload, timeout=aiohttp.ClientTimeout(total=60)) as resp:
+            async with session.post(
+                url, json=payload, timeout=aiohttp.ClientTimeout(total=60)
+            ) as resp:
                 if resp.status != 200:
                     body = await resp.text()
-                    raise ImportError(f"Vision model returned {resp.status}: {body[:200]}")
+                    raise ImportError(
+                        f"Vision model returned {resp.status}: {body[:200]}"
+                    )
                 result = await resp.json()
     except (aiohttp.ClientError, OSError) as exc:
         raise ImportError(f"Vision model unavailable at {endpoint}: {exc}") from exc
@@ -198,7 +204,9 @@ def _ocr_with_tesseract(path: str, language: str) -> tuple[str, float]:
     from PIL import Image
 
     image = Image.open(path)
-    data = pytesseract.image_to_data(image, lang=language, output_type=pytesseract.Output.DICT)
+    data = pytesseract.image_to_data(
+        image, lang=language, output_type=pytesseract.Output.DICT
+    )
 
     lines: list[str] = []
     confidences: list[float] = []
